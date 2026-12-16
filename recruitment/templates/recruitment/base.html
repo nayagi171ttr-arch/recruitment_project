@@ -1,0 +1,93 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Hiring Portal{% endblock %}</title>
+    <style>
+        :root { --bg:#f5f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --primary:#1f5eff; --primary-dark:#184bcc; --danger:#b42318; --danger-bg:#fef3f2; --success:#067647; --success-bg:#ecfdf3; --border:#e5e7eb; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
+        .topbar { background:#0f172a; color:#fff; padding:14px 20px; }
+        .topbar .inner, .container { max-width:1100px; margin:0 auto; }
+        .topbar .inner { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .brand { font-weight:700; font-size:18px; letter-spacing:.2px; }
+        .nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+        .nav a { color:#dbe4ff; text-decoration:none; font-size:14px; }
+        .nav a:hover { color:#fff; text-decoration:underline; }
+        .container { padding:24px 20px 40px; }
+        .page-header { margin-bottom:18px; }
+        .page-header h1 { margin:0 0 6px; font-size:28px; }
+        .page-header p { margin:0; color:var(--muted); }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:18px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+        .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
+        .stat { padding:14px; border:1px solid var(--border); border-radius:8px; background:#fafbff; }
+        .stat .label { color:var(--muted); font-size:13px; }
+        .stat .value { font-size:24px; font-weight:700; margin-top:4px; }
+        label { display:block; font-weight:600; margin-bottom:6px; font-size:14px; }
+        input[type="text"], input[type="email"], input[type="number"], input[type="password"], input[type="file"], select {
+            width:100%; padding:10px 12px; border:1px solid #cfd7e3; border-radius:6px; font-size:14px; background:#fff;
+        }
+        input:focus, select:focus { outline:2px solid #dbe7ff; border-color:var(--primary); }
+        .field { margin-bottom:14px; }
+        .help { color:var(--muted); font-size:12px; margin-top:5px; }
+        .errors, .errorlist { color:var(--danger); font-size:13px; margin:6px 0 0; padding-left:18px; }
+        .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+        .btn { display:inline-block; padding:10px 16px; border-radius:6px; border:1px solid transparent; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; }
+        .btn-primary { background:var(--primary); color:#fff; }
+        .btn-primary:hover { background:var(--primary-dark); }
+        .btn-secondary { background:#fff; color:var(--text); border-color:#cfd7e3; }
+        .btn-secondary:hover { background:#f8fafc; }
+        .messages { margin-bottom:16px; }
+        .message { padding:12px 14px; border-radius:8px; margin-bottom:10px; border:1px solid transparent; }
+        .message.success { background:var(--success-bg); color:var(--success); border-color:#abefc6; }
+        .message.error { background:var(--danger-bg); color:var(--danger); border-color:#fecdca; }
+        .message.info, .message.warning { background:#eff8ff; color:#175cd3; border-color:#b2ddff; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th, td { padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+        th { background:#f8fafc; font-size:13px; color:#374151; }
+        .table-wrap { overflow-x:auto; }
+        .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+        .badge-valid { background:#ecfdf3; color:#067647; }
+        .badge-invalid { background:#fef3f2; color:#b42318; }
+        .badge-completed { background:#ecfdf3; color:#067647; }
+        .badge-failed { background:#fef3f2; color:#b42318; }
+        .badge-processing { background:#fffaeb; color:#b54708; }
+        .muted { color:var(--muted); }
+        .note { font-size:13px; color:var(--muted); background:#f8fafc; border:1px solid var(--border); padding:10px 12px; border-radius:6px; }
+        @media (max-width: 640px) { .page-header h1 { font-size:24px; } .container { padding:18px 14px 28px; } .card { padding:16px; } }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="inner">
+            <div class="brand">Nextwebby Student Hiring Portal</div>
+            <div class="nav">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'recruitment:upload_students' %}">Bulk Import</a>
+                    <a href="{% url 'recruitment:register_student' %}">Manual Registration</a>
+                    <a href="{% url 'recruitment:import_history' %}">Import History</a>
+                    <a href="{% url 'admin:index' %}">Django Admin</a>
+                    <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary" style="padding:6px 10px; font-size:13px;">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Admin Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

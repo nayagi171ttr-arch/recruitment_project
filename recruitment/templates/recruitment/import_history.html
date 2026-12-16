@@ -1,0 +1,50 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Import History | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Import History</h1>
+    <p>Review previous Excel import batches. Import Batch Status is separate from Recruitment Drive Status.</p>
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Batch ID</th>
+                    <th>Drive</th>
+                    <th>Drive Status</th>
+                    <th>Uploaded By</th>
+                    <th>Import Batch Status</th>
+                    <th>Total</th>
+                    <th>Success</th>
+                    <th>Failed</th>
+                    <th>Uploaded At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr>
+                    <td>#{{ batch.id }}</td>
+                    <td>{{ batch.drive.drive_name }}</td>
+                    <td>{{ batch.drive.get_status_display }}</td>
+                    <td>{{ batch.uploaded_by.username }}</td>
+                    <td><span class="badge badge-{{ batch.status|lower }}">{{ batch.get_status_display }}</span></td>
+                    <td>{{ batch.total_records }}</td>
+                    <td>{{ batch.successful_records }}</td>
+                    <td>{{ batch.failed_records }}</td>
+                    <td>{{ batch.uploaded_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'recruitment:import_result' batch.id %}">Result</a>
+                        | <a href="{% url 'recruitment:drive_students' batch.drive.id %}">Drive Students</a>
+                        {% if batch.error_report %} | <a href="{% url 'recruitment:download_error_report' batch.id %}">Errors CSV</a>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" class="muted">No import batches found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

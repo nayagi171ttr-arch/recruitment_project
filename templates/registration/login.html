@@ -1,0 +1,31 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Admin Login | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Admin Login</h1>
+    <p>Sign in to manage recruitment drives and student registrations.</p>
+</div>
+<div class="card" style="max-width:520px;">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="message error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="field">
+            <label for="id_username">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="errors">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+            <label for="id_password">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}<div class="errors">{{ form.password.errors }}</div>{% endif %}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </div>
+    </form>
+    <p class="help" style="margin-top:14px;">Only authorized administrators can access student import and registration.</p>
+</div>
+{% endblock %}

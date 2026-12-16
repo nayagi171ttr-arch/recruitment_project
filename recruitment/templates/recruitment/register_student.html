@@ -1,0 +1,71 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Manual Student Registration | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Manual Student Registration</h1>
+    <p>Register a new student or assign an existing student to another recruitment drive. Existing accounts are not duplicated.</p>
+</div>
+
+<div class="card" style="max-width:860px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+
+        <div class="field">
+            <label for="id_drive">Recruitment Drive (Active)</label>
+            {{ form.drive }}
+            {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+        </div>
+
+        <div class="grid">
+            <div class="field">
+                <label for="id_full_name">Full Name</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="errors">{{ form.full_name.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<div class="errors">{{ form.username.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_email">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="errors">{{ form.email.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_phone">Phone (10 digits)</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="errors">{{ form.phone.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_password">Password</label>
+                {{ form.password }}
+                {% if form.password.help_text %}<div class="help">{{ form.password.help_text }}</div>{% endif %}
+                {% if form.password.errors %}<div class="errors">{{ form.password.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_college_name">College</label>
+                {{ form.college_name }}
+                {% if form.college_name.errors %}<div class="errors">{{ form.college_name.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_department">Department</label>
+                {{ form.department }}
+                {% if form.department.errors %}<div class="errors">{{ form.department.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_graduation_year">Graduation Year</label>
+                {{ form.graduation_year }}
+                {% if form.graduation_year.errors %}<div class="errors">{{ form.graduation_year.errors }}</div>{% endif %}
+            </div>
+        </div>
+
+        <p class="note">If the username/email already belongs to an existing student, the student will be assigned to the selected drive (no duplicate account, no credential changes).</p>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Save / Assign Student</button>
+            <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Bulk Import</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

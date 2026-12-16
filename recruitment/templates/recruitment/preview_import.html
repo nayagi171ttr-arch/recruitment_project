@@ -1,0 +1,84 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Import Preview | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Validation Preview (Initial Import)</h1>
+    <p>Review the uploaded file before confirming the initial import for <strong>{{ batch.drive.drive_name }}</strong>.</p>
+</div>
+
+<div class="card">
+    <div class="grid">
+        <div class="stat"><div class="label">Drive</div><div class="value" style="font-size:18px;">{{ batch.drive.drive_name }}</div></div>
+        <div class="stat"><div class="label">Recruitment Drive Status</div><div class="value" style="font-size:18px;">{{ batch.drive.get_status_display }}</div></div>
+        <div class="stat"><div class="label">Import Batch Status</div><div class="value" style="font-size:18px;">{{ batch.get_status_display }}</div></div>
+        <div class="stat"><div class="label">Total Rows</div><div class="value">{{ preview.total_records }}</div></div>
+        <div class="stat"><div class="label">Valid Rows</div><div class="value" style="color:#067647;">{{ preview.valid_records }}</div></div>
+        <div class="stat"><div class="label">Invalid Rows</div><div class="value" style="color:#b42318;">{{ preview.invalid_records }}</div></div>
+    </div>
+    <p class="help" style="margin-top:12px;">Uploaded file: {{ batch.excel_file.name }} | Uploaded at: {{ batch.uploaded_at|date:"Y-m-d H:i" }}</p>
+</div>
+
+{% if preview.fatal_error %}
+<div class="card">
+    <div class="message error" style="margin:0;">{{ preview.fatal_error }}</div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Upload</a>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Row Validation Results</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Row</th>
+                    <th>Username</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview.rows %}
+                <tr>
+                    <td>{{ row.row_number }}</td>
+                    <td>{{ row.username|default:"-" }}</td>
+                    <td>
+                        {% if row.status == "valid" %}
+                            <span class="badge badge-valid">Valid</span>
+                        {% else %}
+                            <span class="badge badge-invalid">Invalid</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.reason|default:"Ready to import." }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="muted">No data rows found in the file.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Confirm Initial Import</h2>
+    <p class="note">This confirms the initial Excel import batch for the selected drive. Valid rows will be imported. Existing student accounts may be assigned to this drive, but their credentials and profile details will not be changed. Invalid rows will be reported. This does <strong>not</strong> change Recruitment Drive Status.</p>
+    <form method="post" action="{% url 'recruitment:confirm_import' batch.id %}">
+        {% csrf_token %}
+        {{ confirm_form.batch_id }}
+        <div class="field" style="display:flex; gap:10px; align-items:flex-start;">
+            {{ confirm_form.confirm }}
+            <label for="id_confirm" style="margin:0; font-weight:500;">{{ confirm_form.confirm.label }}</label>
+        </div>
+        {% if confirm_form.confirm.errors %}<div class="errors">{{ confirm_form.confirm.errors }}</div>{% endif %}
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" {% if preview.valid_records == 0 %}disabled{% endif %}>Confirm Import</button>
+            <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Cancel</a>
+        </div>
+        {% if preview.valid_records == 0 %}
+            <p class="help">No valid rows to import. Please fix the Excel file and upload a new one.</p>
+        {% endif %}
+    </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,119 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Bulk Student Import | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Bulk Student Import</h1>
+    <p>Upload the initial Excel sheet for a recruitment drive. Excel import is allowed only once per drive; use manual registration for missing/additional students.</p>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Upload Excel File (Initial Batch Only)</h2>
+    <p class="note">Expected columns: <strong>Name, Username, Email, Phone, Password, College, Department, Graduation Year</strong>. Existing student accounts may be assigned to another drive, but existing credentials/profile details are never overwritten by import.</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field">
+            <label for="id_drive">Recruitment Drive (Draft/Active)</label>
+            {{ form.drive }}
+            {% if form.drive.help_text %}<div class="help">{{ form.drive.help_text }}</div>{% endif %}
+            {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+        </div>
+        <div class="field">
+            <label for="id_excel_file">Excel File (.xlsx)</label>
+            {{ form.excel_file }}
+            {% if form.excel_file.help_text %}<div class="help">{{ form.excel_file.help_text }}</div>{% endif %}
+            {% if form.excel_file.errors %}<div class="errors">{{ form.excel_file.errors }}</div>{% endif %}
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Upload &amp; Validate</button>
+            <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Recruitment Drives (Drive Status)</h2>
+    <p class="help" style="margin-top:0;">Drive status is controlled by Admin. Starting recruitment/test sets a drive to <strong>ACTIVE</strong>. Closing a drive sets it to <strong>COMPLETED</strong>. Import batch status is tracked separately below.</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Drive</th>
+                    <th>Role</th>
+                    <th>Drive Status</th>
+                    <th>Assigned Students</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for drive in drives %}
+                <tr>
+                    <td>{{ drive.drive_name }}</td>
+                    <td>{{ drive.job_role }}</td>
+                    <td><span class="badge {% if drive.status == 'ACTIVE' %}badge-valid{% elif drive.status == 'COMPLETED' %}badge-failed{% else %}badge-processing{% endif %}">{{ drive.get_status_display }}</span></td>
+                    <td>{{ drive.drive_students.count }}</td>
+                    <td>
+                        <a href="{% url 'recruitment:drive_students' drive.id %}">View Students</a>
+                        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                            {% if drive.status != 'ACTIVE' and drive.status != 'COMPLETED' %}
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="ACTIVE"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Start Recruitment/Test (Active)</button></form>
+                            {% endif %}
+                            {% if drive.status == 'ACTIVE' %}
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="DRAFT"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Move to Draft</button></form>
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Close/Complete Drive</button></form>
+                            {% endif %}
+                            {% if drive.status == 'DRAFT' %}
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Close/Complete Drive</button></form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">No recruitment drives found. Create one in Django Admin.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Recent Import Batches (Batch Status)</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Batch ID</th>
+                    <th>Drive</th>
+                    <th>Drive Status</th>
+                    <th>Import Batch Status</th>
+                    <th>Total</th>
+                    <th>Success</th>
+                    <th>Failed</th>
+                    <th>Uploaded</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for batch in recent_batches %}
+                <tr>
+                    <td>#{{ batch.id }}</td>
+                    <td>{{ batch.drive.drive_name }}</td>
+                    <td><span class="badge {% if batch.drive.status == 'ACTIVE' %}badge-valid{% elif batch.drive.status == 'COMPLETED' %}badge-failed{% else %}badge-processing{% endif %}">{{ batch.drive.get_status_display }}</span></td>
+                    <td><span class="badge badge-{{ batch.status|lower }}">{{ batch.get_status_display }}</span></td>
+                    <td>{{ batch.total_records }}</td>
+                    <td>{{ batch.successful_records }}</td>
+                    <td>{{ batch.failed_records }}</td>
+                    <td>{{ batch.uploaded_at|date:"Y-m-d H:i" }}</td>
+                    <td><a href="{% url 'recruitment:import_result' batch.id %}">View</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="muted">No imports yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'recruitment:import_history' %}">View Full History</a>
+    </div>
+</div>
+{% endblock %}

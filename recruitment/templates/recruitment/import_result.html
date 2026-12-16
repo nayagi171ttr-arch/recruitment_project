@@ -1,0 +1,47 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Import Result | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Import Batch Result</h1>
+    <p>Initial import batch summary for <strong>{{ batch.drive.drive_name }}</strong>.</p>
+</div>
+
+<div class="card">
+    <div class="grid">
+        <div class="stat"><div class="label">Recruitment Drive Status</div><div class="value" style="font-size:20px;">{{ batch.drive.get_status_display }}</div></div>
+        <div class="stat"><div class="label">Import Batch Status</div><div class="value" style="font-size:20px;">{{ batch.get_status_display }}</div></div>
+        <div class="stat"><div class="label">Total Records</div><div class="value">{{ batch.total_records }}</div></div>
+        <div class="stat"><div class="label">Successful</div><div class="value" style="color:#067647;">{{ batch.successful_records }}</div></div>
+        <div class="stat"><div class="label">Failed</div><div class="value" style="color:#b42318;">{{ batch.failed_records }}</div></div>
+    </div>
+    <p class="help" style="margin-top:12px;">Batch #{{ batch.id }} | Uploaded by {{ batch.uploaded_by.username }} | {{ batch.uploaded_at|date:"Y-m-d H:i" }}</p>
+    <p class="note">The <strong>Import Batch Status</strong> above is for this Excel upload only. It does not mean the recruitment drive is completed.</p>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Portal</a>
+        <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
+        <a class="btn btn-secondary" href="{% url 'recruitment:drive_students' batch.drive.id %}">View Drive Students</a>
+        <a class="btn btn-secondary" href="{% url 'recruitment:import_history' %}">Import History</a>
+        {% if batch.error_report %}
+            <a class="btn btn-primary" href="{% url 'recruitment:download_error_report' batch.id %}">Download Error Report (CSV)</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0; font-size:20px;">Row Issues</h2>
+    {% if error_lines %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>#</th><th>Issue</th></tr></thead>
+                <tbody>
+                    {% for line in error_lines %}
+                    <tr><td>{{ forloop.counter }}</td><td>{{ line }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted" style="margin:0;">No row errors.</p>
+    {% endif %}
+</div>
+{% endblock %}
