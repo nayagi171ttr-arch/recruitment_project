@@ -78,9 +78,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'hiringdb',
+        'NAME': 'hiringdb_rupa',
         'USER': 'root',
-        'PASSWORD': 'Nayagi@171',
+        'PASSWORD': 'Rupa@0613',
         'HOST': 'localhost',
         'PORT': '3306',
     }
