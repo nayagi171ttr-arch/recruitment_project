@@ -14,3 +14,4 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.STUDENT
     )
+    must_change_password = models.BooleanField(default=False)

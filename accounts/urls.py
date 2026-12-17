@@ -10,4 +10,6 @@ urlpatterns = [
         views.student_login,
         name="student_login"
     ),
+
+    path("student/change-password/", views.change_password, name="change_password"),
 ]

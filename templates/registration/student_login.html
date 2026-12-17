@@ -15,6 +15,16 @@
     <form method="post">
         {% csrf_token %}
 
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
         {% if error_message %}
             <div class="message error">
                 {{ error_message }}

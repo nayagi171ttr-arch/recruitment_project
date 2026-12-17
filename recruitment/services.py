@@ -21,7 +21,6 @@ REQUIRED_COLUMNS = [
     "username",
     "email",
     "phone",
-    "password",
     "college",
     "department",
     "graduation year",
@@ -84,17 +83,25 @@ def _validate_email(email: str) -> bool:
     return True
 
 
+
 def _validate_row_data(data: dict, row_number: int):
     name = data.get("name", "")
     username = data.get("username", "")
     email = data.get("email", "")
     phone = data.get("phone", "")
-    password = data.get("password", "")
     college = data.get("college", "")
     department = data.get("department", "")
     year_raw = data.get("graduation year", "")
 
-    if not all([name, username, email, phone, password, college, department, year_raw]):
+    if not all([
+        name,
+        username,
+        email,
+        phone,
+        college,
+        department,
+        year_raw
+    ]):
         return None, "One or more required fields are missing."
 
     if not _validate_email(email):
@@ -107,6 +114,7 @@ def _validate_row_data(data: dict, row_number: int):
         graduation_year = int(year_raw)
     except (ValueError, TypeError):
         return None, "Graduation year must be a valid number."
+
     if not 2000 <= graduation_year <= 2100:
         return None, "Graduation year must be between 2000 and 2100."
 
@@ -115,11 +123,11 @@ def _validate_row_data(data: dict, row_number: int):
         "username": username,
         "email": email,
         "phone": phone,
-        "password": password,
         "college": college,
         "department": department,
         "graduation_year": graduation_year,
     }
+
     return cleaned, ""
 
 
@@ -352,54 +360,91 @@ def confirm_import(batch: ImportBatch):
     return batch, ""
 
 
+
 def _import_one_row(cleaned, drive):
     """
-    Create/assign a single student row. Returns error string or empty string.
+    Create/assign a single student row.
     Existing users/profiles are never modified.
+    New students receive an automatically generated
+    temporary password.
     """
+
     username = cleaned["username"]
     email = cleaned["email"]
 
-    existing_username = User.objects.filter(username__iexact=username).first()
-    existing_email = User.objects.filter(email__iexact=email).first()
+    existing_username = User.objects.filter(
+        username__iexact=username
+    ).first()
+
+    existing_email = User.objects.filter(
+        email__iexact=email
+    ).first()
 
     # Resolve existing account safely.
-    if existing_username and existing_email and existing_username.pk != existing_email.pk:
+    if (
+        existing_username
+        and existing_email
+        and existing_username.pk != existing_email.pk
+    ):
         return "Username and email belong to different accounts."
 
     existing_user = None
-    if existing_username and existing_email and existing_username.pk == existing_email.pk:
+
+    if existing_username and existing_email:
         existing_user = existing_username
+
     elif existing_username:
-        # Must be the same account (email matches) to avoid guessing.
         if (existing_username.email or "").lower() != email.lower():
             return "Username already belongs to a different account."
+
         existing_user = existing_username
+
     elif existing_email:
         if existing_email.username.lower() != username.lower():
             return "Email already belongs to a different account."
+
         existing_user = existing_email
 
+    # Existing student account.
     if existing_user:
+
         if existing_user.role != User.Role.STUDENT:
             return "This account is not a student account."
-        profile = getattr(existing_user, "student_profile", None)
+
+        profile = getattr(
+            existing_user,
+            "student_profile",
+            None
+        )
+
         if profile is None:
             return "Existing account has no student profile. Contact admin review."
-        # Never modify existing credentials/profile. Only assign to drive.
-        assignment, created = DriveStudent.objects.get_or_create(drive=drive, student=profile)
+
+        # Never modify existing credentials or profile.
+        assignment, created = DriveStudent.objects.get_or_create(
+            drive=drive,
+            student=profile
+        )
+
         if not created:
             return "Student is already assigned to this drive."
+
         return ""
 
-    # New student: validate password and create account + profile.
-    validate_password(cleaned["password"])
-    user = User.objects.create_user(
-        username=cleaned["username"],
-        email=cleaned["email"],
-        password=cleaned["password"],
-        role=User.Role.STUDENT,
+    # New student: generate temporary password.
+    temporary_password = (
+        username[:4] + cleaned["phone"][-4:]
     )
+
+    user = User.objects.create_user(
+        username=username,
+        email=email,
+        password=temporary_password,
+        role=User.Role.STUDENT,
+        must_change_password=True,
+    )
+
+    # Create student profile.
     profile = StudentProfile.objects.create(
         user=user,
         full_name=cleaned["name"],
@@ -408,9 +453,14 @@ def _import_one_row(cleaned, drive):
         department=cleaned["department"],
         graduation_year=cleaned["graduation_year"],
     )
-    DriveStudent.objects.create(drive=drive, student=profile)
-    return ""
 
+    # Assign student to recruitment drive.
+    DriveStudent.objects.create(
+        drive=drive,
+        student=profile
+    )
+
+    return ""
 
 def build_error_report_csv(batch: ImportBatch) -> str:
     """Return CSV content for failed rows (row number, username, reason)."""

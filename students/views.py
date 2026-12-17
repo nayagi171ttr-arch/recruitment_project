@@ -6,12 +6,15 @@ from django.http import Http404
 from .models import StudentProfile
 
 
+
 @login_required
 def dashboard(request):
-
-    # Only students can access this dashboard
     if request.user.role != "STUDENT":
         return redirect("recruitment:upload_students")
+
+    # First-time students must change their temporary password.
+    if request.user.must_change_password:
+        return redirect("accounts:change_password")
 
     try:
         student = request.user.student_profile
