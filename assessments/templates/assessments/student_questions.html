@@ -1,0 +1,32 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Assessment Questions | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Assessment</span>
+        <h1>{{ assessment.title|default:assessment.drive.drive_name }}</h1>
+        <p>{{ assessment.drive.drive_name }} &middot; Duration: {{ assessment.duration_minutes }} minutes. Read-only view.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Questions</h2>
+            <p class="card-subtitle">Questions and options are shown for review. Correct answers and marks are not displayed.</p>
+        </div>
+    </div>
+    {% for q in questions %}
+    <div style="padding:14px 0; border-bottom:1px solid #e5e7eb;">
+        <div style="font-weight:600; margin-bottom:8px;">Q{{ q.question_number }}. {{ q.text }}</div>
+        <div style="display:grid; gap:6px; margin-left:8px;">
+            {% for opt in q.options %}
+            <div><strong>{{ opt.label }}.</strong> {{ opt.text }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">No questions are available for this assessment.</div>
+    {% endfor %}
+</div>
+{% endblock %}

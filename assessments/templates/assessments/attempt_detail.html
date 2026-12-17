@@ -1,0 +1,79 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Attempt Detail | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Attempt Detail</span>
+        <h1>{{ attempt.drive_student.student.full_name }}</h1>
+        <p>{{ attempt.assessment.drive.drive_name }} &middot; {{ attempt.drive_student.student.user.username }}</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'assessments:results' attempt.assessment_id %}">Back to Results</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat value-sm"><div class="label">Status</div><div class="value" style="margin-top:12px;"><span class="badge {% if attempt.status == 'EVALUATED' %}badge-valid{% elif attempt.status == 'IN_PROGRESS' %}badge-processing{% else %}badge-draft{% endif %}">{{ attempt.get_status_display }}</span></div></div>
+    <div class="stat"><div class="label">Score</div><div class="value">{{ attempt.score_obtained }} <span style="font-size:14px;color:var(--muted);font-weight:600;">/ {{ attempt.total_marks }}</span></div></div>
+    <div class="stat"><div class="label">Correct</div><div class="value" style="color:var(--success);">{{ attempt.correct_count }}</div></div>
+    <div class="stat"><div class="label">Incorrect</div><div class="value" style="color:var(--danger);">{{ attempt.incorrect_count }}</div></div>
+    <div class="stat"><div class="label">Unanswered</div><div class="value" style="color:var(--muted);">{{ attempt.unanswered_count }}</div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Submission Info</h2>
+            <p class="card-subtitle">Server-side timing and evaluation details.</p>
+        </div>
+    </div>
+    <div class="meta-row">
+        <span><strong>Started:</strong> {{ attempt.started_at|date:"M d, Y, H:i:s" }}</span>
+        <span><strong>Deadline:</strong> {{ attempt.deadline_at|date:"M d, Y, H:i:s" }}</span>
+        <span><strong>Submitted:</strong> {% if attempt.submitted_at %}{{ attempt.submitted_at|date:"M d, Y, H:i:s" }}{% else %}-{% endif %}</span>
+        <span><strong>Mode:</strong> {% if attempt.submission_mode %}{{ attempt.get_submission_mode_display }}{% else %}-{% endif %}</span>
+        <span><strong>Evaluated:</strong> {% if attempt.evaluated_at %}{{ attempt.evaluated_at|date:"M d, Y, H:i:s" }}{% else %}-{% endif %}</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Question-wise Result</h2>
+            <p class="card-subtitle">Admin-only view. Correct answers and key are never exposed to students.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Selected Option</th>
+                    <th>Result</th>
+                    <th>Marks Awarded</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in answers %}
+                <tr>
+                    <td class="cell-primary">Q{{ a.question_number }}</td>
+                    <td>{% if a.selected_option %}{{ a.selected_option }}{% else %}<span class="cell-muted">Not answered</span>{% endif %}</td>
+                    <td>
+                        {% if not a.selected_option %}
+                            <span class="badge badge-neutral">Unanswered</span>
+                        {% elif a.is_correct %}
+                            <span class="badge badge-valid">Correct</span>
+                        {% else %}
+                            <span class="badge badge-failed">Incorrect</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ a.marks_awarded }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4"><div class="empty-state">No answers recorded.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

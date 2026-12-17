@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'accounts',
     'students',
     'recruitment',
+    'assessments',
 ]
 
 MIDDLEWARE = [
@@ -126,6 +127,11 @@ STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else 
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Private storage (never served via MEDIA_URL)
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
+PRIVATE_ANSWER_KEY_ROOT = PRIVATE_MEDIA_ROOT / 'answer_keys'
+PRIVATE_QUESTION_PAPER_ROOT = PRIVATE_MEDIA_ROOT / 'question_papers'
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'login'

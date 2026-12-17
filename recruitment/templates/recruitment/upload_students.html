@@ -1,75 +1,201 @@
-﻿{% extends "recruitment/base.html" %}
+{% extends "recruitment/base.html" %}
 {% block title %}Bulk Student Import | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Bulk Student Import</h1>
-    <p>Upload the initial Excel sheet for a recruitment drive. Excel import is allowed only once per drive; use manual registration for missing/additional students.</p>
+    <div>
+        <span class="page-kicker">Recruitment Operations</span>
+        <h1>Bulk Student Import</h1>
+        <p>Upload the initial Excel sheet for a recruitment drive. Each drive accepts one Excel import; use manual registration for additional students.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
+    </div>
 </div>
 
 <div class="card">
-    <h2 style="margin-top:0; font-size:20px;">Upload Excel File (Initial Batch Only)</h2>
-    <p class="note">Expected columns: <strong>Name, Username, Email, Phone, Password, College, Department, Graduation Year</strong>. Existing student accounts may be assigned to another drive, but existing credentials/profile details are never overwritten by import.</p>
-    <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
-        <div class="field">
-            <label for="id_drive">Recruitment Drive (Draft/Active)</label>
-            {{ form.drive }}
-            {% if form.drive.help_text %}<div class="help">{{ form.drive.help_text }}</div>{% endif %}
-            {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Upload Excel File</h2>
+            <p class="card-subtitle">Validate and import the initial student batch for a draft or active drive.</p>
         </div>
-        <div class="field">
-            <label for="id_excel_file">Excel File (.xlsx)</label>
-            {{ form.excel_file }}
-            {% if form.excel_file.help_text %}<div class="help">{{ form.excel_file.help_text }}</div>{% endif %}
-            {% if form.excel_file.errors %}<div class="errors">{{ form.excel_file.errors }}</div>{% endif %}
+    </div>
+    <p class="note"><strong>Expected columns:</strong> Name, Username, Email, Phone, Password, College, Department, Graduation Year. Existing student accounts may be assigned to another drive, but existing credentials and profile details will not be overwritten.</p>
+    <form method="post" enctype="multipart/form-data" novalidate style="margin-top:22px;">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message error" style="margin-bottom:18px;">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            <div class="field">
+                <label for="id_drive">Recruitment Drive <span class="required">*</span></label>
+                <div style="display:flex; gap:8px; align-items:flex-start;">
+                    <div style="flex:1;">{{ form.drive }}</div>
+                    <button type="button" class="btn btn-secondary" id="toggle-drive-form" style="white-space:nowrap;">+ Add Drive</button>
+                </div>
+                {% if form.drive.help_text %}<div class="help">{{ form.drive.help_text }}</div>{% endif %}
+                {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_excel_file">Excel File (.xlsx) <span class="required">*</span></label>
+                {{ form.excel_file }}
+                {% if form.excel_file.help_text %}<div class="help">{{ form.excel_file.help_text }}</div>{% endif %}
+                {% if form.excel_file.errors %}<div class="errors">{{ form.excel_file.errors }}</div>{% endif %}
+            </div>
         </div>
         <div class="actions">
             <button type="submit" class="btn btn-primary">Upload &amp; Validate</button>
-            <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
+            <span class="help" style="margin:0;">You will review a validation preview before importing.</span>
         </div>
     </form>
 </div>
 
+<div id="new-drive-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:1000; padding:24px; overflow:auto; align-items:center; justify-content:center;">
+    <div style="max-width:720px; width:100%; margin:auto; background:#fff; border-radius:12px; border:1px solid #e5e7eb; box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; border-bottom:1px solid #e5e7eb;">
+            <div>
+                <h3 style="margin:0; font-size:18px;">Add Recruitment Drive</h3>
+                <p class="help" style="margin:4px 0 0;">Create a new drive, then select it from the dropdown.</p>
+            </div>
+            <button type="button" id="close-drive-modal" class="btn btn-secondary btn-sm" aria-label="Close">Close</button>
+        </div>
+        <form method="post" action="{% url 'recruitment:create_drive' %}" style="padding:20px;">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="field">
+                    <label for="id_drive_name">Drive Name <span class="required">*</span></label>
+                    {{ drive_form.drive_name }}
+                </div>
+                <div class="field">
+                    <label for="id_job_role">Job Role <span class="required">*</span></label>
+                    {{ drive_form.job_role }}
+                </div>
+                <div class="field drive-date-field">
+                    <label for="id_start_date">Start Date <span class="required">*</span></label>
+                    <div class="date-input-wrap">
+                        <span class="date-input-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        </span>
+                        {{ drive_form.start_date }}
+                    </div>
+                    <div class="help" style="margin-top:6px;">When the drive begins</div>
+                </div>
+                <div class="field drive-date-field">
+                    <label for="id_end_date">End Date <span class="required">*</span></label>
+                    <div class="date-input-wrap">
+                        <span class="date-input-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        </span>
+                        {{ drive_form.end_date }}
+                    </div>
+                    <div class="help" style="margin-top:6px;">When the drive closes</div>
+                </div>
+            </div>
+            <div class="actions" style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary">Save Drive</button>
+                <button type="button" class="btn btn-secondary" id="cancel-drive-form">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+#new-drive-modal .drive-date-field .date-input-wrap { position: relative; }
+#new-drive-modal .drive-date-field .date-input-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: #5f7ea8; display: inline-flex; align-items: center; pointer-events: none; z-index: 1;
+}
+#new-drive-modal .drive-date-field input[type="date"] {
+    padding-left: 40px;
+    padding-right: 12px;
+    min-height: 46px;
+    background: linear-gradient(180deg, #fbfdff 0%, #f3f7fb 100%);
+    border: 1px solid #cfdced;
+    color: #1f2f45;
+    font-weight: 500;
+    letter-spacing: .01em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+#new-drive-modal .drive-date-field input[type="date"]:hover {
+    border-color: #8fb0dd;
+    background: #fff;
+}
+#new-drive-modal .drive-date-field input[type="date"]:focus {
+    border-color: #2f66d4;
+    box-shadow: 0 0 0 3px rgba(47,102,212,.10), inset 0 1px 0 rgba(255,255,255,.9);
+    background: #fff;
+}
+#new-drive-modal .drive-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: .75;
+    padding: 6px;
+    border-radius: 6px;
+    background-color: rgba(47,102,212,.08);
+}
+#new-drive-modal .drive-date-field input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background-color: rgba(47,102,212,.14); }
+</style>
+
+<script>
+(function () {
+    var toggle = document.getElementById('toggle-drive-form');
+    var modal = document.getElementById('new-drive-modal');
+    var cancel = document.getElementById('cancel-drive-form');
+    var closeBtn = document.getElementById('close-drive-modal');
+    if (!toggle || !modal) return;
+    function openModal() { modal.style.display = 'flex'; }
+    function closeModal() { modal.style.display = 'none'; }
+    toggle.addEventListener('click', openModal);
+    if (cancel) cancel.addEventListener('click', closeModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+})();
+</script>
+
 <div class="card">
-    <h2 style="margin-top:0; font-size:20px;">Recruitment Drives (Drive Status)</h2>
-    <p class="help" style="margin-top:0;">Drive status is controlled by Admin. Starting recruitment/test sets a drive to <strong>ACTIVE</strong>. Closing a drive sets it to <strong>COMPLETED</strong>. Import batch status is tracked separately below.</p>
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recruitment Drives</h2>
+            <p class="card-subtitle">Manage drive lifecycle and review assigned student counts.</p>
+        </div>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>Drive</th>
+                    <th>Drive Name</th>
                     <th>Role</th>
-                    <th>Drive Status</th>
+                    <th>Status</th>
                     <th>Assigned Students</th>
-                    <th>Actions</th>
+                    <th style="min-width:260px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for drive in drives %}
                 <tr>
-                    <td>{{ drive.drive_name }}</td>
+                    <td class="cell-primary">{{ drive.drive_name }}</td>
                     <td>{{ drive.job_role }}</td>
-                    <td><span class="badge {% if drive.status == 'ACTIVE' %}badge-valid{% elif drive.status == 'COMPLETED' %}badge-failed{% else %}badge-processing{% endif %}">{{ drive.get_status_display }}</span></td>
+                    <td>
+                        <span class="badge {% if drive.status == 'ACTIVE' %}badge-active{% elif drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ drive.get_status_display }}</span>
+                    </td>
                     <td>{{ drive.drive_students.count }}</td>
                     <td>
-                        <a href="{% url 'recruitment:drive_students' drive.id %}">View Students</a>
-                        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                        <div class="table-actions">
+                            <a class="link-muted" href="{% url 'recruitment:drive_students' drive.id %}">View students</a>
+                        </div>
+                        <div class="table-actions" style="margin-top:10px;">
                             {% if drive.status != 'ACTIVE' and drive.status != 'COMPLETED' %}
-                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="ACTIVE"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Start Recruitment/Test (Active)</button></form>
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="ACTIVE"><button type="submit" class="btn btn-secondary btn-sm">Start Drive</button></form>
                             {% endif %}
                             {% if drive.status == 'ACTIVE' %}
-                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="DRAFT"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Move to Draft</button></form>
-                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Close/Complete Drive</button></form>
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="DRAFT"><button type="submit" class="btn btn-secondary btn-sm">Move to Draft</button></form>
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary btn-sm">Close Drive</button></form>
                             {% endif %}
                             {% if drive.status == 'DRAFT' %}
-                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary" style="padding:5px 8px; font-size:12px;">Close/Complete Drive</button></form>
+                            <form method="post" action="{% url 'recruitment:update_drive_status' drive.id %}" style="margin:0;">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED"><button type="submit" class="btn btn-secondary btn-sm">Close Drive</button></form>
                             {% endif %}
                         </div>
                     </td>
                 </tr>
             {% empty %}
-                <tr><td colspan="5" class="muted">No recruitment drives found. Create one in Django Admin.</td></tr>
+                <tr><td colspan="5"><div class="empty-state">No recruitment drives found. Create a drive in Django Admin to get started.</div></td></tr>
             {% endfor %}
             </tbody>
         </table>
@@ -77,43 +203,46 @@
 </div>
 
 <div class="card">
-    <h2 style="margin-top:0; font-size:20px;">Recent Import Batches (Batch Status)</h2>
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recent Import Batches</h2>
+            <p class="card-subtitle">Latest Excel upload activity across drives.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{% url 'recruitment:import_history' %}">View Full History</a>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>Batch ID</th>
+                    <th>Batch</th>
                     <th>Drive</th>
                     <th>Drive Status</th>
-                    <th>Import Batch Status</th>
+                    <th>Batch Status</th>
                     <th>Total</th>
                     <th>Success</th>
                     <th>Failed</th>
                     <th>Uploaded</th>
-                    <th>Action</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
             {% for batch in recent_batches %}
                 <tr>
-                    <td>#{{ batch.id }}</td>
+                    <td class="cell-primary">#{{ batch.id }}</td>
                     <td>{{ batch.drive.drive_name }}</td>
-                    <td><span class="badge {% if batch.drive.status == 'ACTIVE' %}badge-valid{% elif batch.drive.status == 'COMPLETED' %}badge-failed{% else %}badge-processing{% endif %}">{{ batch.drive.get_status_display }}</span></td>
-                    <td><span class="badge badge-{{ batch.status|lower }}">{{ batch.get_status_display }}</span></td>
+                    <td><span class="badge {% if batch.drive.status == 'ACTIVE' %}badge-active{% elif batch.drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ batch.drive.get_status_display }}</span></td>
+                    <td><span class="badge {% if batch.status == 'COMPLETED' %}badge-valid{% elif batch.status == 'FAILED' %}badge-failed{% else %}badge-processing{% endif %}">{{ batch.get_status_display }}</span></td>
                     <td>{{ batch.total_records }}</td>
-                    <td>{{ batch.successful_records }}</td>
-                    <td>{{ batch.failed_records }}</td>
-                    <td>{{ batch.uploaded_at|date:"Y-m-d H:i" }}</td>
-                    <td><a href="{% url 'recruitment:import_result' batch.id %}">View</a></td>
+                    <td style="color:var(--success); font-weight:700;">{{ batch.successful_records }}</td>
+                    <td style="color:var(--danger); font-weight:700;">{{ batch.failed_records }}</td>
+                    <td class="cell-muted">{{ batch.uploaded_at|date:"M d, Y, H:i" }}</td>
+                    <td><a class="link-muted" href="{% url 'recruitment:import_result' batch.id %}">View</a></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="9" class="muted">No imports yet.</td></tr>
+                <tr><td colspan="9"><div class="empty-state">No imports yet. Upload an Excel file to create the first batch.</div></td></tr>
             {% endfor %}
             </tbody>
         </table>
-    </div>
-    <div class="actions">
-        <a class="btn btn-secondary" href="{% url 'recruitment:import_history' %}">View Full History</a>
     </div>
 </div>
 {% endblock %}

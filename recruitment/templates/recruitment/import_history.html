@@ -1,47 +1,66 @@
-﻿{% extends "recruitment/base.html" %}
+{% extends "recruitment/base.html" %}
 {% block title %}Import History | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Import History</h1>
-    <p>Review previous Excel import batches. Import Batch Status is separate from Recruitment Drive Status.</p>
+    <div>
+        <span class="page-kicker">Records</span>
+        <h1>Import History</h1>
+        <p>Review previous Excel import batches. Import batch status is tracked separately from recruitment drive status.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">New Import</a>
+    </div>
 </div>
+
 <div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">All Import Batches</h2>
+            <p class="card-subtitle">A complete record of uploaded Excel batches and their outcomes.</p>
+        </div>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>Batch ID</th>
+                    <th>Batch</th>
                     <th>Drive</th>
                     <th>Drive Status</th>
                     <th>Uploaded By</th>
-                    <th>Import Batch Status</th>
+                    <th>Batch Status</th>
                     <th>Total</th>
                     <th>Success</th>
                     <th>Failed</th>
                     <th>Uploaded At</th>
-                    <th>Actions</th>
+                    <th style="min-width:170px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for batch in batches %}
                 <tr>
-                    <td>#{{ batch.id }}</td>
+                    <td class="cell-primary">#{{ batch.id }}</td>
                     <td>{{ batch.drive.drive_name }}</td>
-                    <td>{{ batch.drive.get_status_display }}</td>
+                    <td><span class="badge {% if batch.drive.status == 'ACTIVE' %}badge-active{% elif batch.drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ batch.drive.get_status_display }}</span></td>
                     <td>{{ batch.uploaded_by.username }}</td>
-                    <td><span class="badge badge-{{ batch.status|lower }}">{{ batch.get_status_display }}</span></td>
+                    <td><span class="badge {% if batch.status == 'COMPLETED' %}badge-valid{% elif batch.status == 'FAILED' %}badge-failed{% else %}badge-processing{% endif %}">{{ batch.get_status_display }}</span></td>
                     <td>{{ batch.total_records }}</td>
-                    <td>{{ batch.successful_records }}</td>
-                    <td>{{ batch.failed_records }}</td>
-                    <td>{{ batch.uploaded_at|date:"Y-m-d H:i" }}</td>
+                    <td style="color:var(--success); font-weight:700;">{{ batch.successful_records }}</td>
+                    <td style="color:var(--danger); font-weight:700;">{{ batch.failed_records }}</td>
+                    <td class="cell-muted">{{ batch.uploaded_at|date:"M d, Y, H:i" }}</td>
                     <td>
-                        <a href="{% url 'recruitment:import_result' batch.id %}">Result</a>
-                        | <a href="{% url 'recruitment:drive_students' batch.drive.id %}">Drive Students</a>
-                        {% if batch.error_report %} | <a href="{% url 'recruitment:download_error_report' batch.id %}">Errors CSV</a>{% endif %}
+                        <div class="table-actions">
+                            <a class="link-muted" href="{% url 'recruitment:import_result' batch.id %}">Result</a>
+                            <span class="cell-muted">|</span>
+                            <a class="link-muted" href="{% url 'recruitment:drive_students' batch.drive.id %}">Students</a>
+                            {% if batch.error_report %}
+                            <span class="cell-muted">|</span>
+                            <a class="link-muted" href="{% url 'recruitment:download_error_report' batch.id %}">Errors CSV</a>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="10" class="muted">No import batches found.</td></tr>
+                <tr><td colspan="10"><div class="empty-state">No import batches found yet.</div></td></tr>
                 {% endfor %}
             </tbody>
         </table>

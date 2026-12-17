@@ -1,0 +1,135 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Manage Assessment | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Assessment Setup</span>
+        <h1>{{ drive.drive_name }}</h1>
+        <p>Upload the question paper and answer key PDFs. Questions are extracted for admin verification before publishing.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'assessments:list' %}">Back to Assessments</a>
+        {% if assessment %}<a class="btn btn-secondary" href="{% url 'assessments:verify' assessment.id %}">Verify Questions</a>{% endif %}
+        {% if assessment %}<a class="btn btn-secondary" href="{% url 'assessments:results' assessment.id %}">View Results</a>{% endif %}
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat value-sm">
+        <div class="label">Drive</div>
+        <div class="value">{{ drive.drive_name }}</div>
+        <div class="meta">{{ drive.job_role }}</div>
+    </div>
+    <div class="stat value-sm">
+        <div class="label">Assessment Status</div>
+        <div class="value" style="margin-top:12px;">
+            {% if assessment %}
+            <span class="badge {% if assessment.status == 'ACTIVE' %}badge-active{% elif assessment.status == 'PUBLISHED' %}badge-valid{% elif assessment.status == 'CLOSED' %}badge-completed{% else %}badge-draft{% endif %}">{{ assessment.get_status_display }}</span>
+            {% else %}
+            <span class="badge badge-neutral">Not Configured</span>
+            {% endif %}
+        </div>
+        <div class="meta">DRAFT → PUBLISHED → ACTIVE → CLOSED</div>
+    </div>
+    <div class="stat">
+        <div class="label">Eligible Students</div>
+        <div class="value">{{ eligible_count }}</div>
+        <div class="meta">Assigned to this drive</div>
+    </div>
+    <div class="stat">
+        <div class="label">Extracted Questions</div>
+        <div class="value" style="font-size:20px;">{% if assessment and assessment.total_questions %}{{ assessment.total_questions }} Qs{% else %}-{% endif %}</div>
+        <div class="meta">{% if assessment and assessment.total_questions %}Total marks: {{ assessment.total_marks }}{% elif assessment %}Upload PDFs to extract questions{% else %}No PDFs uploaded{% endif %}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Upload PDFs</h2>
+            <p class="card-subtitle">Upload a question paper PDF (MCQs with A-D options) and an answer key PDF (question number, correct option, marks). The system extracts and matches them for verification. Scanned/image PDFs are not supported.</p>
+        </div>
+    </div>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="message error" style="margin-bottom:18px;">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+            <div class="field">
+                <label for="id_drive">Recruitment Drive <span class="required">*</span></label>
+                {{ form.drive }}
+                {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_title">Test Title (optional)</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="errors">{{ form.title.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_duration_minutes">Duration (minutes) <span class="required">*</span></label>
+                {{ form.duration_minutes }}
+                <div class="help">Each student's timer starts when they start their own attempt.</div>
+                {% if form.duration_minutes.errors %}<div class="errors">{{ form.duration_minutes.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_question_paper">Question Paper (PDF) <span class="required">*</span></label>
+                {{ form.question_paper }}
+                {% if assessment and assessment.question_paper %}
+                    <div class="help">Current file: <a class="link-muted" href="{% url 'assessments:download_paper' assessment.id %}" target="_blank">View current paper</a></div>
+                {% endif %}
+                {% if form.question_paper.errors %}<div class="errors">{{ form.question_paper.errors }}</div>{% endif %}
+            </div>
+            <div class="field">
+                <label for="id_answer_key_file">Answer Key (PDF, private) <span class="required">*</span></label>
+                {{ form.answer_key_file }}
+                <div class="help">Expected format: question number, correct option (A-D), marks (and optional explanation). The key is stored privately and never shown to students.</div>
+                {% if assessment and assessment.answer_key_file %}
+                    <div class="help">Current file: <a class="link-muted" href="{% url 'assessments:download_answer_key' assessment.id %}">Download current answer key</a></div>
+                {% endif %}
+                {% if form.answer_key_file.errors %}<div class="errors">{{ form.answer_key_file.errors }}</div>{% endif %}
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Save &amp; Extract PDFs</button>
+        </div>
+    </form>
+</div>
+
+{% if assessment %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Assessment Controls</h2>
+            <p class="card-subtitle">Verify extracted questions, then publish to make them visible to eligible students. Start activates the timed attempt workflow.</p>
+        </div>
+    </div>
+    <div class="meta-row">
+        <span><strong>Status:</strong> {{ assessment.get_status_display }}</span>
+        <span><strong>Duration:</strong> {{ assessment.duration_minutes }} minutes</span>
+        <span><strong>Questions:</strong> {{ assessment.total_questions }}</span>
+        <span><strong>Total Marks:</strong> {{ assessment.total_marks }}</span>
+        {% if assessment.published_at %}<span><strong>Published:</strong> {{ assessment.published_at|date:"M d, Y, H:i" }}</span>{% endif %}
+        {% if assessment.started_at %}<span><strong>Started:</strong> {{ assessment.started_at|date:"M d, Y, H:i" }}</span>{% endif %}
+        {% if assessment.closed_at %}<span><strong>Closed:</strong> {{ assessment.closed_at|date:"M d, Y, H:i" }}</span>{% endif %}
+    </div>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'assessments:verify' assessment.id %}">Review / Edit Extracted Questions</a>
+        {% if assessment.status == 'DRAFT' and assessment.total_questions > 0 %}
+        <form method="post" action="{% url 'assessments:publish' assessment.id %}" style="margin:0;">{% csrf_token %}
+            <button type="submit" class="btn btn-primary">Publish Assessment</button>
+        </form>
+        {% endif %}
+        {% if assessment.status == 'PUBLISHED' %}
+        <form method="post" action="{% url 'assessments:start' assessment.id %}" style="margin:0;">{% csrf_token %}
+            <button type="submit" class="btn btn-primary">Start Assessment</button>
+        </form>
+        {% endif %}
+        {% if assessment.status == 'ACTIVE' %}
+        <form method="post" action="{% url 'assessments:close' assessment.id %}" style="margin:0;">{% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Close Assessment</button>
+        </form>
+        {% endif %}
+        {% if assessment.status == 'CLOSED' %}<span class="help" style="margin:0;">This assessment is closed.</span>{% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
