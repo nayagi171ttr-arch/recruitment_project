@@ -1,0 +1,64 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}MCQ Assessments | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Assessments</span>
+        <h1>MCQ Assessments</h1>
+        <p>Upload PDF question papers and answer keys, verify extracted questions, publish, then start the assessment.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recruitment Drives</h2>
+            <p class="card-subtitle">Select a drive to configure its assessment. Assessment status is independent from drive status.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Drive</th>
+                    <th>Drive Status</th>
+                    <th>Eligible Students</th>
+                    <th>Assessment Status</th>
+                    <th>Questions / Marks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td class="cell-primary">{{ row.drive.drive_name }}<div class="cell-muted" style="font-size:12px; margin-top:3px;">{{ row.drive.job_role }}</div></td>
+                    <td><span class="badge {% if row.drive.status == 'ACTIVE' %}badge-active{% elif row.drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ row.drive.get_status_display }}</span></td>
+                    <td>{{ row.eligible_count }}</td>
+                    <td>
+                        {% if row.assessment %}
+                            <span class="badge {% if row.assessment.status == 'ACTIVE' %}badge-active{% elif row.assessment.status == 'PUBLISHED' %}badge-valid{% elif row.assessment.status == 'CLOSED' %}badge-completed{% else %}badge-draft{% endif %}">{{ row.assessment.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge badge-neutral">Not Configured</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if row.assessment %}{{ row.assessment.total_questions }} / {{ row.assessment.total_marks }}{% else %}<span class="cell-muted">-</span>{% endif %}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a class="link-muted" href="{% url 'assessments:manage' row.drive.id %}">Configure</a>
+                            {% if row.assessment %}
+                                <span class="cell-muted">|</span>
+                                <a class="link-muted" href="{% url 'assessments:verify' row.assessment.id %}">Verify</a>
+                                <span class="cell-muted">|</span>
+                                <a class="link-muted" href="{% url 'assessments:results' row.assessment.id %}">Results</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="empty-state">No recruitment drives found.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

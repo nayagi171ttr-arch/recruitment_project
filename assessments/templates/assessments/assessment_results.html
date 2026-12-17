@@ -1,0 +1,75 @@
+{% extends "recruitment/base.html" %}
+{% block title %}Assessment Results | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Results</span>
+        <h1>{{ assessment.drive.drive_name }} - Results</h1>
+        <p>Student-wise submission status and scores. Students who never started are shown as No Submission.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'assessments:manage' assessment.drive_id %}">Manage Assessment</a>
+        <a class="btn btn-secondary" href="{% url 'assessments:list' %}">All Assessments</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat"><div class="label">Eligible Students</div><div class="value">{{ summary.eligible }}</div><div class="meta">Assigned to drive</div></div>
+    <div class="stat"><div class="label">Evaluated</div><div class="value" style="color:var(--success);">{{ summary.evaluated }}</div><div class="meta">Completed & scored</div></div>
+    <div class="stat"><div class="label">In Progress</div><div class="value" style="color:var(--warn);">{{ summary.in_progress }}</div><div class="meta">Currently attempting</div></div>
+    <div class="stat"><div class="label">No Submission</div><div class="value" style="color:#5d6d80;">{{ summary.no_submission }}</div><div class="meta">Never started</div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Student Results</h2>
+            <p class="card-subtitle">Individual results are evaluated immediately on submission or timer expiry.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Username</th>
+                    <th>Status</th>
+                    <th>Started</th>
+                    <th>Submitted</th>
+                    <th>Score</th>
+                    <th>Correct / Incorrect / Unanswered</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td class="cell-primary">{{ row.student.full_name }}</td>
+                    <td>{{ row.student.user.username }}</td>
+                    <td>
+                        {% if row.status == 'NO_SUBMISSION' %}
+                            <span class="badge badge-neutral">No Submission</span>
+                        {% elif row.status == 'EVALUATED' %}
+                            <span class="badge badge-valid">Evaluated</span>
+                        {% elif row.status == 'IN_PROGRESS' %}
+                            <span class="badge badge-processing">In Progress</span>
+                        {% elif row.status == 'AUTO_SUBMITTED' %}
+                            <span class="badge badge-draft">Auto Submitted</span>
+                        {% else %}
+                            <span class="badge badge-draft">{{ row.status_label }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-muted">{% if row.attempt and row.attempt.started_at %}{{ row.attempt.started_at|date:"M d, Y, H:i:s" }}{% else %}-{% endif %}</td>
+                    <td class="cell-muted">{% if row.attempt and row.attempt.submitted_at %}{{ row.attempt.submitted_at|date:"M d, Y, H:i:s" }}{% else %}-{% endif %}</td>
+                    <td>{% if row.attempt and row.attempt.status == 'EVALUATED' %}<strong>{{ row.attempt.score_obtained }}</strong> <span class="cell-muted">/ {{ row.attempt.total_marks }}</span>{% else %}<span class="cell-muted">-</span>{% endif %}</td>
+                    <td class="cell-muted">{% if row.attempt and row.attempt.status == 'EVALUATED' %}{{ row.attempt.correct_count }} / {{ row.attempt.incorrect_count }} / {{ row.attempt.unanswered_count }}{% else %}-{% endif %}</td>
+                    <td>{% if row.attempt %}<a class="link-muted" href="{% url 'assessments:attempt_detail' row.attempt.id %}">View</a>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8"><div class="empty-state">No eligible students assigned to this drive.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

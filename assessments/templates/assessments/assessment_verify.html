@@ -1,0 +1,76 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Verify Assessment | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Admin Verification</span>
+        <h1>Verify Extracted Questions</h1>
+        <p>{{ assessment.drive.drive_name }}. Review extracted questions, options, correct answers, and marks. Correct any issues before publishing.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'assessments:manage' assessment.drive_id %}">Back to Setup</a>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="message {{ message.tags }}" style="margin-bottom:12px;">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Extracted Questions ({{ question_forms|length }})</h2>
+            <p class="card-subtitle">Correct answer and marks are admin-only. Publishing is blocked until all questions are valid.</p>
+        </div>
+    </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for q, form in question_forms %}
+        <div style="border:1px solid #e5e7eb; border-radius:10px; padding:16px; margin-bottom:16px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:10px;">
+                <strong>Question {{ q.question_number }}</strong>
+                <span class="cell-muted">ID #{{ q.id }}</span>
+            </div>
+            {% if form.non_field_errors %}<div class="message error" style="margin-bottom:10px;">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">
+                <div class="field">
+                    <label>Question Number</label>
+                    {{ form.question_number }}
+                    {% if form.question_number.errors %}<div class="errors">{{ form.question_number.errors }}</div>{% endif %}
+                </div>
+                <div class="field">
+                    <label>Correct Option</label>
+                    {{ form.correct_option }}
+                    {% if form.correct_option.errors %}<div class="errors">{{ form.correct_option.errors }}</div>{% endif %}
+                </div>
+                <div class="field">
+                    <label>Marks</label>
+                    {{ form.marks }}
+                    {% if form.marks.errors %}<div class="errors">{{ form.marks.errors }}</div>{% endif %}
+                </div>
+                <div class="field" style="grid-column:1/-1;">
+                    <label>Question Text</label>
+                    {{ form.text }}
+                    {% if form.text.errors %}<div class="errors">{{ form.text.errors }}</div>{% endif %}
+                </div>
+                <div class="field"><label>Option A</label>{{ form.option_a }}{% if form.option_a.errors %}<div class="errors">{{ form.option_a.errors }}</div>{% endif %}</div>
+                <div class="field"><label>Option B</label>{{ form.option_b }}{% if form.option_b.errors %}<div class="errors">{{ form.option_b.errors }}</div>{% endif %}</div>
+                <div class="field"><label>Option C</label>{{ form.option_c }}{% if form.option_c.errors %}<div class="errors">{{ form.option_c.errors }}</div>{% endif %}</div>
+                <div class="field"><label>Option D</label>{{ form.option_d }}{% if form.option_d.errors %}<div class="errors">{{ form.option_d.errors }}</div>{% endif %}</div>
+                <div class="field" style="grid-column:1/-1;">
+                    <label>Explanation (optional, admin only)</label>
+                    {{ form.explanation }}
+                    {% if form.explanation.errors %}<div class="errors">{{ form.explanation.errors }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        <div class="actions">
+            <button type="submit" name="action" value="save" class="btn btn-secondary">Save Draft Changes</button>
+            <button type="submit" name="action" value="publish" class="btn btn-primary">Confirm &amp; Publish</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

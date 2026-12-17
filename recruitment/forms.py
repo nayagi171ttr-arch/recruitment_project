@@ -94,3 +94,23 @@ class IndividualStudentForm(forms.Form):
         if drive and drive.status == RecruitmentDrive.Status.COMPLETED:
             raise forms.ValidationError("This recruitment drive is completed and cannot accept new student registrations.")
         return drive
+
+
+class RecruitmentDriveForm(forms.ModelForm):
+    class Meta:
+        model = RecruitmentDrive
+        fields = ["drive_name", "job_role", "start_date", "end_date"]
+        widgets = {
+            "drive_name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Drive name"}),
+            "job_role": forms.TextInput(attrs={"class": "form-control", "placeholder": "Job role"}),
+            "start_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+            "end_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get("start_date")
+        end = cleaned.get("end_date")
+        if start and end and end < start:
+            self.add_error("end_date", "End date cannot be before start date.")
+        return cleaned

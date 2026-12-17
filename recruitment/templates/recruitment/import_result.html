@@ -1,25 +1,65 @@
-﻿{% extends "recruitment/base.html" %}
+{% extends "recruitment/base.html" %}
 {% block title %}Import Result | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Import Batch Result</h1>
-    <p>Initial import batch summary for <strong>{{ batch.drive.drive_name }}</strong>.</p>
+    <div>
+        <span class="page-kicker">Import Batch #{{ batch.id }}</span>
+        <h1>Import Result</h1>
+        <p>Summary for the initial import batch uploaded to <strong>{{ batch.drive.drive_name }}</strong>.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'recruitment:drive_students' batch.drive.id %}">View Drive Students</a>
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Portal</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat value-sm">
+        <div class="label">Recruitment Drive</div>
+        <div class="value">{{ batch.drive.drive_name }}</div>
+        <div class="meta" style="margin-top:12px;">
+            <span class="badge {% if batch.drive.status == 'ACTIVE' %}badge-active{% elif batch.drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ batch.drive.get_status_display }}</span>
+        </div>
+    </div>
+    <div class="stat value-sm">
+        <div class="label">Batch Status</div>
+        <div class="value" style="margin-top:12px;">
+            <span class="badge {% if batch.status == 'COMPLETED' %}badge-valid{% elif batch.status == 'FAILED' %}badge-failed{% else %}badge-processing{% endif %}">{{ batch.get_status_display }}</span>
+        </div>
+        <div class="meta">Applies to this upload only</div>
+    </div>
+    <div class="stat">
+        <div class="label">Total Records</div>
+        <div class="value">{{ batch.total_records }}</div>
+        <div class="meta">Rows processed</div>
+    </div>
+    <div class="stat">
+        <div class="label">Successful</div>
+        <div class="value" style="color:var(--success);">{{ batch.successful_records }}</div>
+        <div class="meta">Imported / assigned</div>
+    </div>
+    <div class="stat">
+        <div class="label">Failed</div>
+        <div class="value" style="color:var(--danger);">{{ batch.failed_records }}</div>
+        <div class="meta">Rows with issues</div>
+    </div>
 </div>
 
 <div class="card">
-    <div class="grid">
-        <div class="stat"><div class="label">Recruitment Drive Status</div><div class="value" style="font-size:20px;">{{ batch.drive.get_status_display }}</div></div>
-        <div class="stat"><div class="label">Import Batch Status</div><div class="value" style="font-size:20px;">{{ batch.get_status_display }}</div></div>
-        <div class="stat"><div class="label">Total Records</div><div class="value">{{ batch.total_records }}</div></div>
-        <div class="stat"><div class="label">Successful</div><div class="value" style="color:#067647;">{{ batch.successful_records }}</div></div>
-        <div class="stat"><div class="label">Failed</div><div class="value" style="color:#b42318;">{{ batch.failed_records }}</div></div>
+    <div class="card-header" style="margin-bottom:10px;">
+        <div>
+            <h2 class="card-title">Batch Details</h2>
+            <p class="card-subtitle">Metadata for this import operation.</p>
+        </div>
     </div>
-    <p class="help" style="margin-top:12px;">Batch #{{ batch.id }} | Uploaded by {{ batch.uploaded_by.username }} | {{ batch.uploaded_at|date:"Y-m-d H:i" }}</p>
-    <p class="note">The <strong>Import Batch Status</strong> above is for this Excel upload only. It does not mean the recruitment drive is completed.</p>
+    <div class="meta-row">
+        <span><strong>Batch ID:</strong> #{{ batch.id }}</span>
+        <span><strong>Uploaded by:</strong> {{ batch.uploaded_by.username }}</span>
+        <span><strong>Uploaded at:</strong> {{ batch.uploaded_at|date:"M d, Y, H:i" }}</span>
+    </div>
+    <p class="note" style="margin-top:16px; margin-bottom:0;"><strong>Note:</strong> The import batch status reflects this Excel upload only. It does not change the recruitment drive status.</p>
     <div class="actions">
-        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Portal</a>
         <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
-        <a class="btn btn-secondary" href="{% url 'recruitment:drive_students' batch.drive.id %}">View Drive Students</a>
         <a class="btn btn-secondary" href="{% url 'recruitment:import_history' %}">Import History</a>
         {% if batch.error_report %}
             <a class="btn btn-primary" href="{% url 'recruitment:download_error_report' batch.id %}">Download Error Report (CSV)</a>
@@ -28,20 +68,28 @@
 </div>
 
 <div class="card">
-    <h2 style="margin-top:0; font-size:20px;">Row Issues</h2>
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Row Issues</h2>
+            <p class="card-subtitle">Validation or import issues reported for individual rows.</p>
+        </div>
+        {% if error_lines %}
+        <span class="badge badge-failed">{{ error_lines|length }} issue{{ error_lines|length|pluralize }}</span>
+        {% endif %}
+    </div>
     {% if error_lines %}
         <div class="table-wrap">
             <table>
-                <thead><tr><th>#</th><th>Issue</th></tr></thead>
+                <thead><tr><th style="width:80px;">#</th><th>Issue</th></tr></thead>
                 <tbody>
                     {% for line in error_lines %}
-                    <tr><td>{{ forloop.counter }}</td><td>{{ line }}</td></tr>
+                    <tr><td class="cell-muted">{{ forloop.counter }}</td><td>{{ line }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     {% else %}
-        <p class="muted" style="margin:0;">No row errors.</p>
+        <div class="empty-state" style="padding:18px 0;">No row errors were reported for this batch.</div>
     {% endif %}
 </div>
 {% endblock %}

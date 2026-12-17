@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.models import User
 
-from .forms import ConfirmImportForm, ExcelUploadForm, IndividualStudentForm
+from .forms import ConfirmImportForm, ExcelUploadForm, IndividualStudentForm, RecruitmentDriveForm
 from .models import DriveStudent, ImportBatch, RecruitmentDrive
 from .services import (
     build_error_report_csv,
@@ -67,16 +67,35 @@ def upload_students(request):
 
     recent_batches = ImportBatch.objects.select_related("drive", "uploaded_by").order_by("-uploaded_at")[:10]
     drives = RecruitmentDrive.objects.order_by("drive_name")
+    drive_form = RecruitmentDriveForm()
     return render(
         request,
         "recruitment/upload_students.html",
         {
             "form": form,
+            "drive_form": drive_form,
             "recent_batches": recent_batches,
             "drives": drives,
             "active_drives": drives.filter(status__in=[RecruitmentDrive.Status.DRAFT, RecruitmentDrive.Status.ACTIVE]),
         },
     )
+
+
+@admin_required
+@require_POST
+def create_drive(request):
+    form = RecruitmentDriveForm(request.POST)
+    if form.is_valid():
+        drive = form.save(commit=False)
+        drive.status = RecruitmentDrive.Status.DRAFT
+        drive.save()
+        messages.success(request, f"Recruitment drive '{drive.drive_name}' created.")
+    else:
+        for field, errors in form.errors.items():
+            for err in errors:
+                label = form.fields[field].label if field in form.fields else "Drive"
+                messages.error(request, f"{label}: {err}")
+    return redirect("recruitment:upload_students")
 
 
 @admin_required

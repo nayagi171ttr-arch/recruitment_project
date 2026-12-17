@@ -1,62 +1,195 @@
 
 {% extends "recruitment/base.html" %}
+{% load static %}
 
 {% block title %}Student Dashboard | Student Hiring Portal{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'students/css/dashboard.css' %}">
+{% endblock %}
+
 {% block content %}
 
-<div class="page-header">
-    <h1>Welcome, {{ student.full_name }}</h1>
-    <p>Your student profile details.</p>
-</div>
+<div class="student-dashboard">
 
-<div class="card" style="max-width:650px;">
+    <!-- Welcome Banner -->
+    <section class="welcome-section">
+        <div class="welcome-content">
+            <span class="welcome-label">STUDENT PORTAL</span>
+            <h1>Welcome back, {{ student.full_name }} 👋</h1>
+            <p>Manage your profile and explore your available assessments.</p>
+        </div>
 
-    <h2>My Profile</h2>
+        <div class="welcome-icon">🎓</div>
+    </section>
 
-    <div class="field">
-        <label>Full Name</label>
-        <p>{{ student.full_name }}</p>
-    </div>
 
-    <div class="field">
-        <label>Username</label>
-        <p>{{ student.user.username }}</p>
-    </div>
+    <!-- Available Assessments -->
+    <section class="dashboard-section">
 
-    <div class="field">
-        <label>Email</label>
-        <p>{{ student.user.email }}</p>
-    </div>
+        <div class="section-heading">
+            <div>
+                <span class="section-label">YOUR OPPORTUNITIES</span>
+                <h2>Available Assessments</h2>
+                <p>Check your active assessments and get ready to attend.</p>
+            </div>
 
-    <div class="field">
-        <label>Phone Number</label>
-        <p>{{ student.phone_number }}</p>
-    </div>
+            <span class="assessment-count">
+                {{ assessments|length }} Available
+            </span>
+        </div>
 
-    <div class="field">
-        <label>College</label>
-        <p>{{ student.college_name }}</p>
-    </div>
+        {% if assessments %}
 
-    <div class="field">
-        <label>Department</label>
-        <p>{{ student.department }}</p>
-    </div>
+            <div class="assessment-grid">
 
-    <div class="field">
-        <label>Graduation Year</label>
-        <p>{{ student.graduation_year }}</p>
-    </div>
+                {% for assessment in assessments %}
 
-    <div class="actions">
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-primary">
-                Logout
-            </button>
-        </form>
-    </div>
+                    <div class="assessment-card">
+
+                        <div class="assessment-card-top">
+                            <div class="assessment-icon">📝</div>
+
+                            <span class="active-badge">
+                                <span class="status-dot"></span>
+                                Active
+                            </span>
+                        </div>
+
+                        <h3>
+                            {{ assessment.title|default:"Hiring Assessment" }}
+                        </h3>
+
+                        <p class="drive-name">
+                            {{ assessment.drive.drive_name }}
+                        </p>
+
+                        <div class="assessment-details">
+
+                            <div class="detail-item">
+                                <span>⏱️</span>
+                                <div>
+                                    <small>Duration</small>
+                                    <strong>{{ assessment.duration_minutes }} Minutes</strong>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>❓</span>
+                                <div>
+                                    <small>Questions</small>
+                                    <strong>{{ assessment.total_questions }}</strong>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="assessment-footer">
+                            <span>Assessment is active</span>
+                            <span class="assessment-status">Ready</span>
+                        </div>
+
+                        <a href="{% url 'assessments:student_questions' assessment.id %}"
+                        class="attend-test-button">
+                            Attend Test
+                            <span>→</span>
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-assessment">
+                <div class="empty-icon">📋</div>
+
+                <h3>No Active Assessments</h3>
+
+                <p>
+                    There are currently no active assessments assigned to you.
+                    Please check again later.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Student Profile -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">PERSONAL INFORMATION</span>
+                <h2>My Profile</h2>
+                <p>Your registered student details.</p>
+            </div>
+
+            <div class="profile-icon">👤</div>
+        </div>
+
+
+        <div class="profile-card">
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label>Full Name</label>
+                    <p>{{ student.full_name }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Username</label>
+                    <p>{{ student.user.username }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Email Address</label>
+                    <p>{{ student.user.email|default:"Not provided" }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Phone Number</label>
+                    <p>{{ student.phone_number|default:"Not provided" }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>College</label>
+                    <p>{{ student.college_name }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Department</label>
+                    <p>{{ student.department }}</p>
+                </div>
+
+                <div class="profile-field">
+                    <label>Graduation Year</label>
+                    <p>{{ student.graduation_year }}</p>
+                </div>
+
+            </div>
+
+
+            <div class="profile-actions">
+
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-button">
+                        ↪ Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
 
 </div>
 

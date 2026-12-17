@@ -1,41 +1,57 @@
-﻿{% extends "recruitment/base.html" %}
+{% extends "recruitment/base.html" %}
 {% block title %}Manual Student Registration | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Manual Student Registration</h1>
-    <p>Register a new student or assign an existing student to another recruitment drive. Existing accounts are not duplicated.</p>
+    <div>
+        <span class="page-kicker">Student Management</span>
+        <h1>Manual Student Registration</h1>
+        <p>Register a new student or assign an existing student to a recruitment drive. Existing accounts are never duplicated.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Bulk Import</a>
+    </div>
 </div>
 
-<div class="card" style="max-width:860px;">
+<div class="card" style="max-width:980px;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Student Details</h2>
+            <p class="card-subtitle">Complete the form below. Leave the password blank when assigning an existing student.</p>
+        </div>
+    </div>
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="message error" style="margin-bottom:18px;">{{ form.non_field_errors }}</div>{% endif %}
 
-        <div class="field">
-            <label for="id_drive">Recruitment Drive (Active)</label>
+        <div class="field" style="max-width:480px;">
+            <label for="id_drive">Recruitment Drive <span class="required">*</span></label>
             {{ form.drive }}
             {% if form.drive.errors %}<div class="errors">{{ form.drive.errors }}</div>{% endif %}
+            <div class="help">Only draft and active drives can accept new assignments.</div>
         </div>
 
-        <div class="grid">
+        <div class="divider"></div>
+
+        <div class="form-grid">
             <div class="field">
-                <label for="id_full_name">Full Name</label>
+                <label for="id_full_name">Full Name <span class="required">*</span></label>
                 {{ form.full_name }}
                 {% if form.full_name.errors %}<div class="errors">{{ form.full_name.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_username">Username</label>
+                <label for="id_username">Username <span class="required">*</span></label>
                 {{ form.username }}
                 {% if form.username.errors %}<div class="errors">{{ form.username.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_email">Email</label>
+                <label for="id_email">Email Address <span class="required">*</span></label>
                 {{ form.email }}
                 {% if form.email.errors %}<div class="errors">{{ form.email.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_phone">Phone (10 digits)</label>
+                <label for="id_phone">Phone Number <span class="required">*</span></label>
                 {{ form.phone }}
+                <div class="help">Must be exactly 10 digits.</div>
                 {% if form.phone.errors %}<div class="errors">{{ form.phone.errors }}</div>{% endif %}
             </div>
             <div class="field">
@@ -45,26 +61,26 @@
                 {% if form.password.errors %}<div class="errors">{{ form.password.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_college_name">College</label>
+                <label for="id_college_name">College <span class="required">*</span></label>
                 {{ form.college_name }}
                 {% if form.college_name.errors %}<div class="errors">{{ form.college_name.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_department">Department</label>
+                <label for="id_department">Department <span class="required">*</span></label>
                 {{ form.department }}
                 {% if form.department.errors %}<div class="errors">{{ form.department.errors }}</div>{% endif %}
             </div>
             <div class="field">
-                <label for="id_graduation_year">Graduation Year</label>
+                <label for="id_graduation_year">Graduation Year <span class="required">*</span></label>
                 {{ form.graduation_year }}
                 {% if form.graduation_year.errors %}<div class="errors">{{ form.graduation_year.errors }}</div>{% endif %}
             </div>
         </div>
 
-        <p class="note">If the username/email already belongs to an existing student, the student will be assigned to the selected drive (no duplicate account, no credential changes).</p>
+        <p class="note" style="margin-top:22px;"><strong>Note:</strong> If the username or email belongs to an existing student, that student will be assigned to the selected drive. No duplicate account will be created and existing credentials will remain unchanged.</p>
         <div class="actions">
             <button type="submit" class="btn btn-primary">Save / Assign Student</button>
-            <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Bulk Import</a>
+            <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Cancel</a>
         </div>
     </form>
 </div>

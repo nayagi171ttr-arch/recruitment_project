@@ -1,24 +1,45 @@
-﻿{% extends "recruitment/base.html" %}
+{% extends "recruitment/base.html" %}
 {% block title %}Drive Students | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Assigned Students</h1>
-    <p>Students assigned to <strong>{{ drive.drive_name }}</strong> ({{ drive.job_role }}).</p>
-</div>
-
-<div class="card">
-    <div class="grid">
-        <div class="stat"><div class="label">Recruitment Drive</div><div class="value" style="font-size:18px;">{{ drive.drive_name }}</div></div>
-        <div class="stat"><div class="label">Recruitment Drive Status</div><div class="value" style="font-size:18px;">{{ drive.get_status_display }}</div></div>
-        <div class="stat"><div class="label">Assigned Students</div><div class="value">{{ assignments|length }}</div></div>
+    <div>
+        <span class="page-kicker">Recruitment Drive</span>
+        <h1>Assigned Students</h1>
+        <p>Students assigned to <strong>{{ drive.drive_name }}</strong> ({{ drive.job_role }}).</p>
     </div>
-    <div class="actions">
+    <div class="actions" style="margin-top:0;">
         <a class="btn btn-secondary" href="{% url 'recruitment:register_student' %}">Manual Registration</a>
         <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Portal</a>
     </div>
 </div>
 
+<div class="stats-grid">
+    <div class="stat value-sm">
+        <div class="label">Recruitment Drive</div>
+        <div class="value">{{ drive.drive_name }}</div>
+        <div class="meta">{{ drive.job_role }}</div>
+    </div>
+    <div class="stat value-sm">
+        <div class="label">Drive Status</div>
+        <div class="value" style="margin-top:12px;">
+            <span class="badge {% if drive.status == 'ACTIVE' %}badge-active{% elif drive.status == 'COMPLETED' %}badge-completed{% else %}badge-draft{% endif %}">{{ drive.get_status_display }}</span>
+        </div>
+        <div class="meta">Controlled by admin action</div>
+    </div>
+    <div class="stat">
+        <div class="label">Assigned Students</div>
+        <div class="value">{{ assignments|length }}</div>
+        <div class="meta">Total students in this drive</div>
+    </div>
+</div>
+
 <div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Student Roster</h2>
+            <p class="card-subtitle">All students currently assigned to this recruitment drive.</p>
+        </div>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
@@ -29,24 +50,24 @@
                     <th>Phone</th>
                     <th>College</th>
                     <th>Department</th>
-                    <th>Graduation Year</th>
+                    <th>Year</th>
                     <th>Assigned At</th>
                 </tr>
             </thead>
             <tbody>
             {% for a in assignments %}
                 <tr>
-                    <td>{{ a.student.full_name }}</td>
+                    <td class="cell-primary">{{ a.student.full_name }}</td>
                     <td>{{ a.student.user.username }}</td>
                     <td>{{ a.student.user.email }}</td>
                     <td>{{ a.student.phone_number }}</td>
                     <td>{{ a.student.college_name }}</td>
                     <td>{{ a.student.department }}</td>
                     <td>{{ a.student.graduation_year }}</td>
-                    <td>{{ a.assigned_at|date:"Y-m-d H:i" }}</td>
+                    <td class="cell-muted">{{ a.assigned_at|date:"M d, Y, H:i" }}</td>
                 </tr>
             {% empty %}
-                <tr><td colspan="8" class="muted">No students assigned to this drive yet.</td></tr>
+                <tr><td colspan="8"><div class="empty-state">No students assigned to this drive yet. Use bulk import or manual registration to add students.</div></td></tr>
             {% endfor %}
             </tbody>
         </table>
