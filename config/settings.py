@@ -135,7 +135,7 @@ PRIVATE_QUESTION_PAPER_ROOT = PRIVATE_MEDIA_ROOT / 'question_papers'
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'recruitment:upload_students'
+LOGIN_REDIRECT_URL = "recruitment:admin_dashboard"
 LOGOUT_REDIRECT_URL = 'login'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

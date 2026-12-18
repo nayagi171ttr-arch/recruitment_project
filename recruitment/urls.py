@@ -5,6 +5,7 @@ from . import views
 app_name = "recruitment"
 
 urlpatterns = [
+    path("dashboard/", views.admin_dashboard, name="admin_dashboard"),
     path("imports/upload/", views.upload_students, name="upload_students"),
     path("imports/<int:batch_id>/preview/", views.preview_import, name="preview_import"),
     path("imports/<int:batch_id>/confirm/", views.confirm_import_view, name="confirm_import"),

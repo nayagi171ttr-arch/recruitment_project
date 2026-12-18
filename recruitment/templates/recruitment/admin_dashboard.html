@@ -1,0 +1,471 @@
+
+{% extends "recruitment/base.html" %}
+
+{% block title %}Admin Dashboard | Student Hiring Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Dashboard welcome */
+.dashboard-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(120deg, #3535a8, #6968ee, #9285f5);
+    background-size: 200% 200%;
+    animation: gradientMove 7s ease infinite;
+    margin-bottom: 26px;
+    box-shadow: 0 12px 30px rgba(91,92,226,.2);
+}
+
+@keyframes gradientMove {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.dashboard-welcome::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    right: -55px;
+    top: -95px;
+}
+
+.welcome-content { position: relative; z-index: 1; }
+
+.welcome-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    opacity: .8;
+    text-transform: uppercase;
+}
+
+.dashboard-welcome h1 {
+    margin: 9px 0;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.dashboard-welcome p {
+    margin: 0;
+    font-size: 13px;
+    opacity: .85;
+}
+
+/* Statistics */
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.dashboard-stat {
+    background: white;
+    border: 1px solid #e9eaf5;
+    border-radius: 16px;
+    padding: 21px;
+    position: relative;
+    overflow: hidden;
+    transition: .3s ease;
+    animation: cardEnter .5s ease both;
+}
+
+.dashboard-stat:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 30px rgba(31,41,75,.09);
+}
+
+@keyframes cardEnter {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-stat:nth-child(2) { animation-delay: .08s; }
+.dashboard-stat:nth-child(3) { animation-delay: .16s; }
+.dashboard-stat:nth-child(4) { animation-delay: .24s; }
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 20px;
+}
+
+.stat-icon.purple { background: #f0efff; }
+.stat-icon.blue { background: #edf5ff; }
+.stat-icon.green { background: #eaf9f1; }
+.stat-icon.orange { background: #fff4e8; }
+
+.stat-number {
+    font-size: 31px;
+    font-weight: 800;
+    margin-top: 18px;
+    color: #20243d;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: #788198;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+/* Secondary stats */
+.secondary-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+}
+
+.secondary-stat {
+    padding: 17px 19px;
+    border-radius: 13px;
+    background: #fff;
+    border: 1px solid #e9eaf5;
+    transition: .25s ease;
+}
+
+.secondary-stat:hover {
+    border-color: #b8b6fa;
+    transform: translateY(-3px);
+}
+
+.secondary-stat .number {
+    font-size: 23px;
+    font-weight: 800;
+    color: #5655d7;
+}
+
+.secondary-stat .label {
+    color: #7b8499;
+    font-size: 12px;
+    margin-top: 4px;
+    font-weight: 650;
+}
+
+/* Content sections */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.dashboard-panel {
+    background: white;
+    border: 1px solid #e9eaf5;
+    border-radius: 17px;
+    padding: 23px;
+    min-width: 0;
+    box-shadow: 0 5px 20px rgba(31,41,75,.035);
+    animation: cardEnter .6s ease both;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 19px;
+}
+
+.panel-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #252943;
+}
+
+.panel-heading span {
+    color: #9299ac;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 0;
+}
+
+.dashboard-table th {
+    background: #f7f7fc;
+    color: #7a8197;
+    font-size: 10px;
+    padding: 12px 10px;
+}
+
+.dashboard-table td {
+    padding: 14px 10px;
+    font-size: 12px;
+    border-bottom: 1px solid #f0f0f6;
+    color: #515970;
+}
+
+.dashboard-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.student-name {
+    color: #252943;
+    font-weight: 750;
+}
+
+.student-email {
+    font-size: 10px;
+    color: #9299ac;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f0efff;
+    color: #5b5bd7;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.empty-dashboard {
+    text-align: center;
+    padding: 35px 10px;
+    color: #9299ac;
+    font-size: 13px;
+}
+
+.empty-dashboard .empty-icon {
+    font-size: 30px;
+    margin-bottom: 9px;
+}
+
+@media(max-width: 1100px) {
+    .dashboard-stats,
+    .secondary-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 720px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-welcome {
+        padding: 23px;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-stat {
+        padding: 16px;
+    }
+
+    .stat-number {
+        font-size: 26px;
+    }
+
+    .dashboard-panel {
+        padding: 16px;
+        overflow-x: auto;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .dashboard-welcome,
+    .dashboard-stat,
+    .dashboard-panel {
+        animation: none;
+    }
+
+    .dashboard-stat,
+    .secondary-stat {
+        transition: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome -->
+<section class="dashboard-welcome">
+    <div class="welcome-content">
+        <div class="welcome-label">ADMINISTRATION OVERVIEW</div>
+        <h1>Welcome back, {{ request.user.username }}! 👋</h1>
+        <p>Here's what's happening across your student hiring portal.</p>
+    </div>
+</section>
+
+<!-- Main statistics -->
+<div class="dashboard-stats">
+
+    <div class="dashboard-stat">
+        <div class="stat-top">
+            <span class="stat-label">TOTAL STUDENTS</span>
+            <div class="stat-icon purple">🎓</div>
+        </div>
+        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-label">Registered students</div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-top">
+            <span class="stat-label">TOTAL DRIVES</span>
+            <div class="stat-icon blue">🏢</div>
+        </div>
+        <div class="stat-number">{{ total_drives }}</div>
+        <div class="stat-label">Recruitment drives</div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-top">
+            <span class="stat-label">ASSESSMENTS</span>
+            <div class="stat-icon green">📝</div>
+        </div>
+        <div class="stat-number">{{ total_assessments }}</div>
+        <div class="stat-label">Created assessments</div>
+    </div>
+
+    <div class="dashboard-stat">
+        <div class="stat-top">
+            <span class="stat-label">TEST ATTEMPTS</span>
+            <div class="stat-icon orange">📊</div>
+        </div>
+        <div class="stat-number">{{ total_attempts }}</div>
+        <div class="stat-label">Total test attempts</div>
+    </div>
+
+</div>
+
+<!-- Secondary statistics -->
+<div class="secondary-stats">
+
+    <div class="secondary-stat">
+        <div class="number">{{ active_drives }}</div>
+        <div class="label">Active Drives</div>
+    </div>
+
+    <div class="secondary-stat">
+        <div class="number">{{ completed_drives }}</div>
+        <div class="label">Completed Drives</div>
+    </div>
+
+    <div class="secondary-stat">
+        <div class="number">{{ active_assessments }}</div>
+        <div class="label">Active Assessments</div>
+    </div>
+
+    <div class="secondary-stat">
+        <div class="number">{{ completed_attempts }}</div>
+        <div class="label">Completed Attempts</div>
+    </div>
+
+</div>
+
+<!-- Recent activity -->
+<div class="dashboard-grid">
+
+    <!-- Recent students -->
+    <section class="dashboard-panel">
+        <div class="panel-heading">
+            <h2>👨‍🎓 Recent Students</h2>
+            <span>LATEST 5</span>
+        </div>
+
+        {% if recent_students %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>STUDENT</th>
+                    <th>DEPARTMENT</th>
+                    <th>YEAR</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in recent_students %}
+                <tr>
+                    <td>
+                        <div class="student-name">{{ student.full_name }}</div>
+                        <div class="student-email">{{ student.user.email }}</div>
+                    </td>
+                    <td>{{ student.department }}</td>
+                    <td>{{ student.graduation_year }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-dashboard">
+            <div class="empty-icon">🎓</div>
+            No students registered yet.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Recent attempts -->
+    <section class="dashboard-panel">
+        <div class="panel-heading">
+            <h2>📋 Recent Test Attempts</h2>
+            <span>LATEST 5</span>
+        </div>
+
+        {% if recent_attempts %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>STUDENT</th>
+                    <th>ASSESSMENT</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for attempt in recent_attempts %}
+                <tr>
+                    <td>
+                        <div class="student-name">
+                            {{ attempt.drive_student.student.full_name }}
+                        </div>
+                    </td>
+                    <td>{{ attempt.assessment.title|default:"Assessment" }}</td>
+                    <td>
+                        <span class="status-pill">
+                            {{ attempt.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-dashboard">
+            <div class="empty-icon">📝</div>
+            No test attempts yet.
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}
