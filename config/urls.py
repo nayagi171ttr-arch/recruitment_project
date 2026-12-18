@@ -11,7 +11,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("", include("recruitment.urls")),
     path("", include("assessments.urls")),
-    path("", RedirectView.as_view(pattern_name="recruitment:upload_students", permanent=False)),
+    path("", RedirectView.as_view(pattern_name="accounts:student_login", permanent=False)),
     # rupa code
     path("", include("accounts.urls")),
     path("student/", include("students.urls")),

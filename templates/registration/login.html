@@ -1,39 +1,484 @@
-{% extends "recruitment/base.html" %}
-{% block title %}Admin Login | Student Hiring Portal{% endblock %}
-{% block content %}
-<div style="max-width:480px; margin: 24px auto 0;">
-    <div class="page-header" style="margin-bottom:20px; display:block;">
-        <span class="page-kicker">Secure Access</span>
-        <h1 style="margin-bottom:6px;">Admin Login</h1>
-        <p>Sign in to manage recruitment drives and student registrations.</p>
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Student Hiring Portal</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Manrope", sans-serif;
+            min-height: 100vh;
+            background: #f5f6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            overflow-x: hidden;
+        }
+
+        .background-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(2px);
+            z-index: -1;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        .shape-one {
+            width: 380px;
+            height: 380px;
+            background: #dcdcff;
+            top: -130px;
+            left: -100px;
+        }
+
+        .shape-two {
+            width: 330px;
+            height: 330px;
+            background: #e1e9ff;
+            bottom: -120px;
+            right: -80px;
+            animation-delay: 2s;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(39, 43, 105, .13);
+            animation: appear .7s ease both;
+        }
+
+        .brand-panel {
+            position: relative;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            overflow: hidden;
+            background: linear-gradient(145deg, #20234e, #4545a7 60%, #6865e8);
+        }
+
+        .brand-panel::before,
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+        }
+
+        .brand-panel::before {
+            width: 400px;
+            height: 400px;
+            right: -180px;
+            top: -100px;
+        }
+
+        .brand-panel::after {
+            width: 300px;
+            height: 300px;
+            right: -100px;
+            bottom: -150px;
+        }
+
+        .brand-content,
+        .brand-footer,
+        .brand-logo {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .logo-box {
+            width: 47px;
+            height: 47px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            background: rgba(255,255,255,.17);
+            border: 1px solid rgba(255,255,255,.25);
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo-name {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            letter-spacing: 2px;
+            opacity: .7;
+            margin-top: 3px;
+        }
+
+        .brand-content h1 {
+            font-size: 37px;
+            line-height: 1.3;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .brand-content h1 span {
+            color: #b9b7ff;
+        }
+
+        .brand-content p {
+            color: #d8d9ff;
+            font-size: 14px;
+            line-height: 1.9;
+            max-width: 370px;
+        }
+
+        .feature-list {
+            margin-top: 35px;
+            display: grid;
+            gap: 17px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #f0efff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.13);
+            border-radius: 9px;
+        }
+
+        .brand-footer {
+            font-size: 11px;
+            color: #c7c8f4;
+        }
+
+        .form-panel {
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-heading .tag {
+            color: #6260df;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .form-heading h2 {
+            color: #202442;
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 13px;
+        }
+
+        .form-heading p {
+            color: #85899f;
+            font-size: 13px;
+            margin-top: 9px;
+            line-height: 1.7;
+        }
+
+        .login-form {
+            margin-top: 35px;
+        }
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            color: #353954;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 49px;
+            border: 1px solid #e3e5f0;
+            border-radius: 11px;
+            padding: 0 15px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: #252944;
+            background: #fafaff;
+            transition: .25s ease;
+        }
+
+        .field input:focus {
+            border-color: #6967e9;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(105,103,233,.11);
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(110deg, #6260df, #4544b9);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(85,83,207,.22);
+            transition: .25s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(85,83,207,.32);
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #c43b43;
+            border: 1px solid #ffdada;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .student-link {
+            margin-top: 27px;
+            padding-top: 23px;
+            border-top: 1px solid #eeeef5;
+            text-align: center;
+            color: #85899f;
+            font-size: 12px;
+        }
+
+        .student-link a {
+            color: #5b59d5;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .student-link a:hover {
+            text-decoration: underline;
+        }
+
+        .secure-note {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 10px;
+            color: #a1a4b5;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media(max-width: 800px) {
+            .login-wrapper {
+                max-width: 480px;
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                padding: 30px;
+                min-height: 270px;
+            }
+
+            .brand-content {
+                margin-top: 40px;
+            }
+
+            .brand-content h1 {
+                font-size: 27px;
+            }
+
+            .feature-list {
+                display: none;
+            }
+
+            .brand-footer {
+                margin-top: 25px;
+            }
+
+            .form-panel {
+                padding: 40px 30px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-shape shape-one"></div>
+    <div class="background-shape shape-two"></div>
+
+    <div class="login-wrapper">
+
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+                <div class="logo-box">N</div>
+                <div>
+                    <div class="logo-name">Nextwebby</div>
+                    <div class="logo-sub">STUDENT HIRING PORTAL</div>
+                </div>
+            </div>
+
+            <div class="brand-content">
+                <h1>
+                    Build your future.<br>
+                    <span>Start here.</span>
+                </h1>
+
+                <p>
+                    A smarter platform to manage recruitment,
+                    student registrations and assessments
+                    in one place.
+                </p>
+
+                <div class="feature-list">
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        Smart Recruitment Management
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        Online Assessment Platform
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        Centralized Student Records
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                © 2026 Nextwebby. All rights reserved.
+            </div>
+
+        </section>
+
+        <section class="form-panel">
+
+            <div class="form-heading">
+                <span class="tag">Welcome Back</span>
+                <h2>Admin Login</h2>
+                <p>Sign in with your administrator credentials to continue.</p>
+            </div>
+
+            <form method="post" class="login-form" novalidate>
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-message">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="id_username">USERNAME</label>
+                    {{ form.username }}
+
+                    {% if form.username.errors %}
+                        <div class="error-message">
+                            {{ form.username.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="field">
+                    <label for="id_password">PASSWORD</label>
+                    {{ form.password }}
+
+                    {% if form.password.errors %}
+                        <div class="error-message">
+                            {{ form.password.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="login-btn">
+                    Sign In to Admin Portal →
+                </button>
+
+            </form>
+
+            <div class="student-link">
+                Are you a student?
+                <a href="{% url 'accounts:student_login' %}">
+                    Student Login
+                </a>
+            </div>
+
+            <div class="secure-note">
+                🔒 Secure access · Authorized users only
+            </div>
+
+        </section>
+
     </div>
-    <div class="card" style="padding:28px;">
-        <div style="margin-bottom:22px;">
-            <h2 class="card-title" style="font-size:18px;">Sign in to your account</h2>
-            <p class="card-subtitle">Use your administrator credentials to continue.</p>
-        </div>
-        <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="message error" style="margin-bottom:16px;">{{ form.non_field_errors }}</div>
-            {% endif %}
-            <div class="field">
-                <label for="id_username">Username</label>
-                {{ form.username }}
-                {% if form.username.errors %}<div class="errors">{{ form.username.errors }}</div>{% endif %}
-            </div>
-            <div class="field">
-                <label for="id_password">Password</label>
-                {{ form.password }}
-                {% if form.password.errors %}<div class="errors">{{ form.password.errors }}</div>{% endif %}
-            </div>
-            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            <div class="actions" style="margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
-            </div>
-        </form>
-        <div class="divider"></div>
-        <p class="help" style="margin:0; text-align:center;">Authorized administrators only.</p>
-    </div>
-</div>
-{% endblock %}
+
+</body>
+</html>

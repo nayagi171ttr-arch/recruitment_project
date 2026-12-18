@@ -18,7 +18,9 @@ from .services import (
     validate_excel_file,
 )
 
-
+from django.db.models import Count
+from students.models import StudentProfile
+from assessments.models import Assessment, TestAttempt
 def _is_admin(user):
     return user.is_authenticated and (user.is_superuser or user.role == User.Role.ADMIN)
 
@@ -33,6 +35,51 @@ def admin_required(view_func):
 
     return _wrapped
 
+
+@admin_required
+@require_http_methods(["GET"])
+def admin_dashboard(request):
+
+    context = {
+        "total_students": StudentProfile.objects.count(),
+
+        "total_drives": RecruitmentDrive.objects.count(),
+        "active_drives": RecruitmentDrive.objects.filter(
+            status=RecruitmentDrive.Status.ACTIVE
+        ).count(),
+        "completed_drives": RecruitmentDrive.objects.filter(
+            status=RecruitmentDrive.Status.COMPLETED
+        ).count(),
+
+        "total_assessments": Assessment.objects.count(),
+        "active_assessments": Assessment.objects.filter(
+            status=Assessment.Status.ACTIVE
+        ).count(),
+
+        "total_attempts": TestAttempt.objects.count(),
+        "completed_attempts": TestAttempt.objects.filter(
+            status__in=[
+                TestAttempt.Status.SUBMITTED,
+                TestAttempt.Status.AUTO_SUBMITTED,
+                TestAttempt.Status.EVALUATED,
+            ]
+        ).count(),
+
+        "recent_students": StudentProfile.objects.select_related(
+            "user"
+        ).order_by("-created_at")[:5],
+
+        "recent_attempts": TestAttempt.objects.select_related(
+            "assessment",
+            "drive_student__student__user",
+        ).order_by("-created_at")[:5],
+    }
+
+    return render(
+        request,
+        "recruitment/admin_dashboard.html",
+        context,
+    )
 
 def _drive_has_completed_import(drive):
     return ImportBatch.objects.filter(drive=drive, status=ImportBatch.Status.COMPLETED).exists()
