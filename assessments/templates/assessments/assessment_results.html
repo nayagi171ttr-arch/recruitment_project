@@ -21,10 +21,24 @@
 </div>
 
 <div class="card">
-    <div class="card-header">
+    <div class="card-header" style="gap:16px; align-items:flex-end; flex-wrap:wrap;">
         <div>
             <h2 class="card-title">Student Results</h2>
             <p class="card-subtitle">Individual results are evaluated immediately on submission or timer expiry.</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:nowrap; align-items:flex-end; margin-left:auto;">
+            <div style="width:320px; min-width:0;">
+                <label for="resultSearch" style="margin-bottom:6px;">Search</label>
+                <input type="text" id="resultSearch" placeholder="Search by name, username, status..." autocomplete="off">
+            </div>
+            <div style="width:200px; min-width:0;">
+                <label for="marksSort" style="margin-bottom:6px;">Sort by Marks</label>
+                <select id="marksSort">
+                    <option value="default">Default</option>
+                    <option value="desc">High to Low</option>
+                    <option value="asc">Low to High</option>
+                </select>
+            </div>
         </div>
     </div>
     <div class="table-wrap">
@@ -41,9 +55,9 @@
                     <th></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="resultsTableBody">
                 {% for row in rows %}
-                <tr>
+                <tr class="result-row" data-status="{{ row.status }}" data-score="{% if row.attempt and row.attempt.status == 'EVALUATED' %}{{ row.attempt.score_obtained }}{% endif %}" data-total="{% if row.attempt and row.attempt.status == 'EVALUATED' %}{{ row.attempt.total_marks }}{% endif %}">
                     <td class="cell-primary">{{ row.student.full_name }}</td>
                     <td>{{ row.student.user.username }}</td>
                     <td>
@@ -68,8 +82,64 @@
                 {% empty %}
                 <tr><td colspan="8"><div class="empty-state">No eligible students assigned to this drive.</div></td></tr>
                 {% endfor %}
+                <tr id="noSearchResults" style="display:none;">
+                    <td colspan="8"><div class="empty-state">No matching results found.</div></td>
+                </tr>
             </tbody>
         </table>
     </div>
 </div>
+<script>
+    (function () {
+        var input = document.getElementById('resultSearch');
+        var marksSort = document.getElementById('marksSort');
+        var body = document.getElementById('resultsTableBody');
+        if (!input || !body || !marksSort) return;
+        var originalRows = Array.prototype.slice.call(body.querySelectorAll('.result-row'));
+        var emptyRow = document.getElementById('noSearchResults');
+
+        function scoreValue(row) {
+            var score = parseFloat(row.getAttribute('data-score'));
+            var total = parseFloat(row.getAttribute('data-total'));
+            if (isNaN(score) || isNaN(total) || total <= 0) return null;
+            return score / total;
+        }
+
+        function applyFilters() {
+            var query = input.value.trim().toLowerCase();
+            var visibleCount = 0;
+            var currentRows = Array.prototype.slice.call(body.querySelectorAll('.result-row'));
+            currentRows.forEach(function (row) {
+                var text = row.textContent.toLowerCase().replace(/\s+/g, ' ');
+                var match = !query || text.indexOf(query) !== -1;
+                row.style.display = match ? '' : 'none';
+                if (match) visibleCount += 1;
+            });
+            if (emptyRow) {
+                emptyRow.style.display = (currentRows.length > 0 && visibleCount === 0) ? '' : 'none';
+            }
+        }
+
+        function applySort() {
+            var order = marksSort.value;
+            var sorted = originalRows.slice();
+            if (order !== 'default') {
+                sorted.sort(function (a, b) {
+                    var sa = scoreValue(a);
+                    var sb = scoreValue(b);
+                    if (sa === null && sb === null) return 0;
+                    if (sa === null) return 1;
+                    if (sb === null) return -1;
+                    return order === 'asc' ? sa - sb : sb - sa;
+                });
+            }
+            sorted.forEach(function (row) { body.appendChild(row); });
+            if (emptyRow) body.appendChild(emptyRow);
+            applyFilters();
+        }
+
+        input.addEventListener('input', applyFilters);
+        marksSort.addEventListener('change', applySort);
+    })();
+</script>
 {% endblock %}

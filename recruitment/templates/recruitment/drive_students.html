@@ -34,10 +34,14 @@
 </div>
 
 <div class="card">
-    <div class="card-header">
+    <div class="card-header" style="gap:16px; align-items:flex-end; flex-wrap:wrap;">
         <div>
             <h2 class="card-title">Student Roster</h2>
             <p class="card-subtitle">All students currently assigned to this recruitment drive.</p>
+        </div>
+        <div style="min-width:260px; flex:0 1 320px; margin-left:auto;">
+            <label for="studentSearch" style="margin-bottom:6px;">Search</label>
+            <input type="text" id="studentSearch" placeholder="Search by name, username, email, college..." autocomplete="off">
         </div>
     </div>
     <div class="table-wrap">
@@ -54,9 +58,9 @@
                     <th>Assigned At</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="studentsTableBody">
             {% for a in assignments %}
-                <tr>
+                <tr class="student-row">
                     <td class="cell-primary">{{ a.student.full_name }}</td>
                     <td>{{ a.student.user.username }}</td>
                     <td>{{ a.student.user.email }}</td>
@@ -69,8 +73,34 @@
             {% empty %}
                 <tr><td colspan="8"><div class="empty-state">No students assigned to this drive yet. Use bulk import or manual registration to add students.</div></td></tr>
             {% endfor %}
+                <tr id="noStudentResults" style="display:none;">
+                    <td colspan="8"><div class="empty-state">No matching students found.</div></td>
+                </tr>
             </tbody>
         </table>
     </div>
 </div>
+<script>
+    (function () {
+        var input = document.getElementById('studentSearch');
+        var body = document.getElementById('studentsTableBody');
+        if (!input || !body) return;
+        var rows = Array.prototype.slice.call(body.querySelectorAll('.student-row'));
+        var emptyRow = document.getElementById('noStudentResults');
+
+        input.addEventListener('input', function () {
+            var query = input.value.trim().toLowerCase();
+            var visibleCount = 0;
+            rows.forEach(function (row) {
+                var text = row.textContent.toLowerCase().replace(/\s+/g, ' ');
+                var match = !query || text.indexOf(query) !== -1;
+                row.style.display = match ? '' : 'none';
+                if (match) visibleCount += 1;
+            });
+            if (emptyRow) {
+                emptyRow.style.display = (rows.length > 0 && visibleCount === 0) ? '' : 'none';
+            }
+        });
+    })();
+</script>
 {% endblock %}
