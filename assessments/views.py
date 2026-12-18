@@ -373,14 +373,23 @@ def _get_student_drive_student(request, assessment):
 
 def _student_questions_payload(assessment):
     questions = []
-    for q in assessment.questions.prefetch_related("options").order_by("order", "question_number"):
+
+    for q in assessment.questions.select_related("category").prefetch_related("options").order_by("order", "question_number"):
         questions.append({
             "question_number": q.question_number,
+            "category_id": q.category_id,
+            "category": q.category.name if q.category else "Uncategorized",
             "text": q.text,
-            "options": [{"label": o.label, "text": o.text} for o in q.options.all()],
+            "options": [
+                {
+                    "label": o.label,
+                    "text": o.text
+                }
+                for o in q.options.all()
+            ],
         })
-    return questions
 
+    return questions
 
 @student_required
 @require_GET
@@ -578,3 +587,69 @@ def api_attempt_status(request, assessment_id):
         "submitted_at": attempt.submitted_at.isoformat() if attempt.submitted_at else None,
         "server_now": timezone.now().isoformat(),
     })
+
+
+@student_required_json
+@require_POST
+def api_tab_switch_violation(request, assessment_id):
+    assessment = get_object_or_404(Assessment, pk=assessment_id)
+
+    ds, err = _get_student_drive_student(request, assessment)
+    if err:
+        return err
+
+    payload = _json_body(request)
+    if payload is None:
+        return JsonResponse(
+            {"ok": False, "error": "Invalid JSON payload."},
+            status=400
+        )
+
+    with transaction.atomic():
+        attempt = TestAttempt.objects.select_for_update().filter(
+            assessment=assessment,
+            drive_student=ds
+        ).first()
+
+        if not attempt:
+            return JsonResponse(
+                {"ok": False, "error": "Attempt not started."},
+                status=400
+            )
+
+        if attempt.status != TestAttempt.Status.IN_PROGRESS:
+            return JsonResponse({
+                "ok": True,
+                "terminated": True,
+                "status": attempt.status,
+                "message": "Assessment is already submitted."
+            })
+
+        attempt.tab_switch_count += 1
+        attempt.save(update_fields=["tab_switch_count", "updated_at"])
+
+        if (
+            attempt.tab_switch_count >= 2
+            or timezone.now() >= attempt.deadline_at
+        ):
+            evaluated, _ = submit_and_evaluate_attempt(
+                attempt=attempt,
+                mode=TestAttempt.SubmissionMode.AUTO,
+                answers_payload=payload.get("answers")
+            )
+
+            return JsonResponse({
+                "ok": True,
+                "terminated": True,
+                "tab_switch_count": attempt.tab_switch_count,
+                "status": evaluated.status,
+                "message": "Assessment automatically submitted."
+            })
+
+        return JsonResponse({
+            "ok": True,
+            "terminated": False,
+            "tab_switch_count": attempt.tab_switch_count,
+            "status": attempt.status,
+            "message": "Warning: Do not switch tabs again."
+        })

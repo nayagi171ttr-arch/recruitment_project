@@ -1,0 +1,379 @@
+
+.student-dashboard {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 20px 10px 50px;
+    color: #1e293b;
+}
+
+/* Welcome section */
+
+.welcome-section {
+    background: linear-gradient(120deg, #172554, #2563eb);
+    color: white;
+    padding: 38px 42px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 38px;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.15);
+}
+
+.welcome-label,
+.section-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.welcome-label {
+    color: #bfdbfe;
+}
+
+.welcome-section h1 {
+    font-size: 29px;
+    margin: 12px 0;
+    font-weight: 750;
+}
+
+.welcome-section p {
+    color: #dbeafe;
+    margin: 0;
+    font-size: 14px;
+}
+
+.welcome-icon {
+    font-size: 65px;
+    background: rgba(255, 255, 255, 0.13);
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Common sections */
+
+.dashboard-section {
+    margin-bottom: 40px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.section-label {
+    color: #64748b;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+    margin: 7px 0;
+    color: #172554;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.assessment-count {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Assessment cards */
+
+.assessment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+}
+
+.assessment-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 23px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.assessment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(15, 23, 42, 0.09);
+}
+
+.assessment-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.assessment-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eff6ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+}
+
+.active-badge {
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 30px;
+    padding: 7px 11px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #16a34a;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.assessment-card h3 {
+    font-size: 19px;
+    color: #172554;
+    margin: 0 0 8px;
+}
+
+.drive-name {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.assessment-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.detail-item > span {
+    font-size: 21px;
+}
+
+.detail-item small {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.detail-item strong {
+    font-size: 12px;
+    color: #334155;
+}
+
+.assessment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.assessment-status {
+    color: #15803d;
+    font-weight: 700;
+}
+
+/* Empty assessment */
+
+.empty-assessment {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 15px;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.empty-assessment h3 {
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.empty-assessment p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Profile */
+
+.profile-icon {
+    font-size: 27px;
+    background: #eff6ff;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+}
+
+.profile-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 28px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 35px;
+}
+
+.profile-field label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.profile-field p {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-actions {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 27px;
+    padding-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.logout-button {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.logout-button:hover {
+    background: #e11d48;
+    color: white;
+}
+
+.logout-button span {
+    margin-right: 5px;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .student-dashboard {
+        padding: 12px 5px 30px;
+    }
+
+    .welcome-section {
+        padding: 27px 22px;
+        border-radius: 14px;
+    }
+
+    .welcome-section h1 {
+        font-size: 22px;
+    }
+
+    .welcome-section p {
+        line-height: 1.6;
+    }
+
+    .welcome-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 35px;
+        flex-shrink: 0;
+        margin-left: 10px;
+    }
+
+    .section-heading h2 {
+        font-size: 20px;
+    }
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .assessment-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.attend-test-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.attend-test-button:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.attend-test-button span {
+    font-size: 20px;
+}

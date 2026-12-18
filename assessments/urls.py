@@ -24,4 +24,11 @@ urlpatterns = [
     path("api/assessments/<int:assessment_id>/answers/", views.api_save_answers, name="api_save_answers"),
     path("api/assessments/<int:assessment_id>/submit/", views.api_submit_assessment, name="api_submit"),
     path("api/assessments/<int:assessment_id>/attempt/", views.api_attempt_status, name="api_attempt_status"),
+
+    # rupa code
+    path(
+        "api/assessments/<int:assessment_id>/tab-switch/",
+        views.api_tab_switch_violation,
+        name="api_tab_switch",
+    ),
 ]
