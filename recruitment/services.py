@@ -18,10 +18,12 @@ User = get_user_model()
 
 REQUIRED_COLUMNS = [
     "name",
+    "phone",
+]
+
+OPTIONAL_COLUMNS = [
     "username",
     "email",
-    "phone",
-    "password",
     "college",
     "department",
     "graduation year",
@@ -74,6 +76,12 @@ def _normalize_row(headers, values):
     return data
 
 
+def _normalize_username(name: str) -> str:
+    """Build a Django-compatible username from a student name."""
+    cleaned = "".join(ch for ch in str(name).strip() if ch.isalnum() or ch in "@.+-_")
+    return cleaned or "student"
+
+
 def _validate_email(email: str) -> bool:
     # Simple, practical validation (avoids accepting obvious bad values).
     if " " in email or email.count("@") != 1:
@@ -84,42 +92,44 @@ def _validate_email(email: str) -> bool:
     return True
 
 
+
 def _validate_row_data(data: dict, row_number: int):
-    name = data.get("name", "")
-    username = data.get("username", "")
-    email = data.get("email", "")
-    phone = data.get("phone", "")
-    password = data.get("password", "")
-    college = data.get("college", "")
-    department = data.get("department", "")
-    year_raw = data.get("graduation year", "")
+    name = (data.get("name", "") or "").strip()
+    username = (data.get("username", "") or "").strip()
+    email = (data.get("email", "") or "").strip()
+    phone = (data.get("phone", "") or "").strip()
+    college = (data.get("college", "") or "").strip()
+    department = (data.get("department", "") or "").strip()
+    year_raw = (data.get("graduation year", "") or "").strip()
 
-    if not all([name, username, email, phone, password, college, department, year_raw]):
-        return None, "One or more required fields are missing."
-
-    if not _validate_email(email):
-        return None, "Invalid email address."
+    if not name or not phone:
+        return None, "Name and phone number are required."
 
     if not phone.isdigit() or len(phone) != 10:
         return None, "Phone number must contain exactly 10 digits."
 
-    try:
-        graduation_year = int(year_raw)
-    except (ValueError, TypeError):
-        return None, "Graduation year must be a valid number."
-    if not 2000 <= graduation_year <= 2100:
-        return None, "Graduation year must be between 2000 and 2100."
+    if email and not _validate_email(email):
+        return None, "Invalid email address."
+
+    graduation_year = None
+    if year_raw:
+        try:
+            graduation_year = int(year_raw)
+        except (ValueError, TypeError):
+            return None, "Graduation year must be a valid number."
+        if not 2000 <= graduation_year <= 2100:
+            return None, "Graduation year must be between 2000 and 2100."
 
     cleaned = {
         "name": name,
-        "username": username,
+        "username": _normalize_username(name),
         "email": email,
         "phone": phone,
-        "password": password,
         "college": college,
         "department": department,
         "graduation_year": graduation_year,
     }
+
     return cleaned, ""
 
 
@@ -179,11 +189,12 @@ def build_import_preview(file_obj, drive):
             result.fatal_error = "The Excel file is empty."
             return result
         headers = _normalize_headers(header_row)
-        if headers != REQUIRED_COLUMNS:
-            result.fatal_error = "Invalid Excel headings. Expected: " + ", ".join(REQUIRED_COLUMNS)
+        missing = [col for col in REQUIRED_COLUMNS if col not in headers]
+        if missing:
+            result.fatal_error = "Missing required column(s): " + ", ".join(missing) + ". Required columns: name, phone. Other columns are optional."
             return result
 
-        seen_usernames = set()
+        seen_phones = set()
         seen_emails = set()
 
         for row_number, values in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
@@ -191,32 +202,32 @@ def build_import_preview(file_obj, drive):
                 continue
 
             data = _normalize_row(headers, values)
-            username = data.get("username", "")
-            email = data.get("email", "")
+            username = (data.get("username") or data.get("name") or "").strip()
             cleaned, error = _validate_row_data(data, row_number)
             if error:
                 result.rows.append(RowResult(row_number=row_number, username=username, status="invalid", reason=error))
                 continue
 
             # In-file duplicates.
-            username_key = cleaned["username"].lower()
+            phone_key = cleaned["phone"]
             email_key = cleaned["email"].lower()
-            if username_key in seen_usernames:
-                result.rows.append(RowResult(row_number=row_number, username=username, status="invalid", reason="Duplicate username in the uploaded file."))
+            if phone_key in seen_phones:
+                result.rows.append(RowResult(row_number=row_number, username=cleaned["name"], status="invalid", reason="Duplicate phone number in the uploaded file."))
                 continue
-            if email_key in seen_emails:
-                result.rows.append(RowResult(row_number=row_number, username=username, status="invalid", reason="Duplicate email in the uploaded file."))
+            if email_key and email_key in seen_emails:
+                result.rows.append(RowResult(row_number=row_number, username=cleaned["name"], status="invalid", reason="Duplicate email in the uploaded file."))
                 continue
-            seen_usernames.add(username_key)
-            seen_emails.add(email_key)
+            seen_phones.add(phone_key)
+            if email_key:
+                seen_emails.add(email_key)
 
             # DB conflicts / duplicates against selected drive.
             conflict = _check_db_conflicts(cleaned, drive)
             if conflict:
-                result.rows.append(RowResult(row_number=row_number, username=username, status="invalid", reason=conflict))
+                result.rows.append(RowResult(row_number=row_number, username=cleaned["name"], status="invalid", reason=conflict))
                 continue
 
-            result.rows.append(RowResult(row_number=row_number, username=username, status="valid", data=cleaned))
+            result.rows.append(RowResult(row_number=row_number, username=cleaned["name"], status="valid", data=cleaned))
     finally:
         workbook.close()
 
@@ -229,9 +240,25 @@ def build_import_preview(file_obj, drive):
 def _check_db_conflicts(cleaned, drive):
     username = cleaned["username"]
     email = cleaned["email"]
+    phone = cleaned["phone"]
+    name = cleaned["name"]
+
+    existing_phone = StudentProfile.objects.filter(phone_number=phone).select_related("user").first()
+    if existing_phone:
+        user = existing_phone.user
+        if user.role != User.Role.STUDENT:
+            return "This phone number already belongs to a non-student account."
+        if DriveStudent.objects.filter(drive=drive, student=existing_phone).exists():
+            return "Student is already assigned to this drive."
+        # Same phone must not be reused for a different person.
+        if existing_phone.full_name.strip().lower() != name.strip().lower():
+            return "Phone number already exists for a different student."
+        if email and (user.email or "").lower() not in ("", email.lower()):
+            return "Phone number already belongs to a different account."
+        return ""
 
     existing_username = User.objects.filter(username__iexact=username).first()
-    existing_email = User.objects.filter(email__iexact=email).first()
+    existing_email = User.objects.filter(email__iexact=email).first() if email else None
 
     # Existing student account (same person) - allowed to be assigned to another drive.
     if existing_username and existing_email and existing_username.pk == existing_email.pk:
@@ -255,8 +282,12 @@ def _check_db_conflicts(cleaned, drive):
         profile = getattr(existing_username, "student_profile", None)
         if profile is None:
             return "Existing account has no student profile. Contact admin review."
+        # Same name is allowed only with a different phone number.
+        existing_phone_number = (profile.phone_number or "").strip()
+        if existing_phone_number and existing_phone_number != phone:
+            return ""
         # If the existing account has a different email, don't guess/merge.
-        if (existing_username.email or "").lower() != email.lower():
+        if email and (existing_username.email or "").lower() not in ("", email.lower()):
             return "Username already belongs to a different account."
         if DriveStudent.objects.filter(drive=drive, student=profile).exists():
             return "Student is already assigned to this drive."
@@ -268,7 +299,8 @@ def _check_db_conflicts(cleaned, drive):
         profile = getattr(existing_email, "student_profile", None)
         if profile is None:
             return "Existing account has no student profile. Contact admin review."
-        if existing_email.username.lower() != username.lower():
+        existing_phone_number = (profile.phone_number or "").strip()
+        if existing_phone_number and existing_phone_number != phone:
             return "Email already belongs to a different account."
         if DriveStudent.objects.filter(drive=drive, student=profile).exists():
             return "Student is already assigned to this drive."
@@ -352,54 +384,124 @@ def confirm_import(batch: ImportBatch):
     return batch, ""
 
 
+
 def _import_one_row(cleaned, drive):
     """
-    Create/assign a single student row. Returns error string or empty string.
+    Create/assign a single student row.
     Existing users/profiles are never modified.
+    New students receive an automatically generated
+    temporary password.
     """
+
     username = cleaned["username"]
     email = cleaned["email"]
+    phone = cleaned["phone"]
 
-    existing_username = User.objects.filter(username__iexact=username).first()
-    existing_email = User.objects.filter(email__iexact=email).first()
-
-    # Resolve existing account safely.
-    if existing_username and existing_email and existing_username.pk != existing_email.pk:
-        return "Username and email belong to different accounts."
-
-    existing_user = None
-    if existing_username and existing_email and existing_username.pk == existing_email.pk:
-        existing_user = existing_username
-    elif existing_username:
-        # Must be the same account (email matches) to avoid guessing.
-        if (existing_username.email or "").lower() != email.lower():
-            return "Username already belongs to a different account."
-        existing_user = existing_username
-    elif existing_email:
-        if existing_email.username.lower() != username.lower():
-            return "Email already belongs to a different account."
-        existing_user = existing_email
-
-    if existing_user:
-        if existing_user.role != User.Role.STUDENT:
-            return "This account is not a student account."
-        profile = getattr(existing_user, "student_profile", None)
-        if profile is None:
-            return "Existing account has no student profile. Contact admin review."
-        # Never modify existing credentials/profile. Only assign to drive.
-        assignment, created = DriveStudent.objects.get_or_create(drive=drive, student=profile)
+    existing_phone = StudentProfile.objects.filter(phone_number=phone).select_related("user").first()
+    if existing_phone:
+        user = existing_phone.user
+        if user.role != User.Role.STUDENT:
+            return "This phone number already belongs to a non-student account."
+        if existing_phone.full_name.strip().lower() != cleaned["name"].strip().lower():
+            return "Phone number already exists for a different student."
+        if email and (user.email or "").lower() not in ("", email.lower()):
+            return "Phone number already belongs to a different account."
+        assignment, created = DriveStudent.objects.get_or_create(
+            drive=drive,
+            student=existing_phone
+        )
         if not created:
             return "Student is already assigned to this drive."
         return ""
 
-    # New student: validate password and create account + profile.
-    validate_password(cleaned["password"])
-    user = User.objects.create_user(
-        username=cleaned["username"],
-        email=cleaned["email"],
-        password=cleaned["password"],
-        role=User.Role.STUDENT,
+    existing_username = User.objects.filter(
+        username__iexact=username
+    ).first()
+
+    existing_email = User.objects.filter(
+        email__iexact=email
+    ).first() if email else None
+
+    # Resolve existing account safely.
+    if (
+        existing_username
+        and existing_email
+        and existing_username.pk != existing_email.pk
+    ):
+        return "Username and email belong to different accounts."
+
+    existing_user = None
+
+    if existing_username and existing_email:
+        existing_user = existing_username
+
+    elif existing_username:
+        if email and (existing_username.email or "").lower() not in ("", email.lower()):
+            return "Username already belongs to a different account."
+        # Same name is allowed only with a different phone number.
+        existing_profile = getattr(existing_username, "student_profile", None)
+        if existing_profile and (existing_profile.phone_number or "").strip() != phone:
+            existing_user = None
+        else:
+            existing_user = existing_username
+
+    elif existing_email:
+        existing_profile = getattr(existing_email, "student_profile", None)
+        existing_phone_number = ((existing_profile.phone_number or "").strip() if existing_profile else "")
+        if existing_phone_number and existing_phone_number != phone:
+            return "Email already belongs to a different account."
+        existing_user = existing_email
+
+    # Existing student account.
+    if existing_user:
+
+        if existing_user.role != User.Role.STUDENT:
+            return "This account is not a student account."
+
+        profile = getattr(
+            existing_user,
+            "student_profile",
+            None
+        )
+
+        if profile is None:
+            return "Existing account has no student profile. Contact admin review."
+
+        # Never modify existing credentials or profile.
+        assignment, created = DriveStudent.objects.get_or_create(
+            drive=drive,
+            student=profile
+        )
+
+        if not created:
+            return "Student is already assigned to this drive."
+
+        return ""
+
+    # New student: generate temporary password.
+    base = "".join(ch for ch in username if ch.isalnum())[:4] or "stud"
+    temporary_password = (
+        base + cleaned["phone"][-4:]
     )
+
+    create_kwargs = dict(
+        username=username,
+        password=temporary_password,
+        role=User.Role.STUDENT,
+        must_change_password=True,
+    )
+    if email:
+        create_kwargs["email"] = email
+    try:
+        user = User.objects.create_user(**create_kwargs)
+    except IntegrityError:
+        # Same name with different phone: keep a unique internal username for Django,
+        # while login accepts the student's name (see accounts login fallback).
+        fallback_username = f"{username}__ph_{cleaned['phone']}"
+        create_kwargs["username"] = fallback_username
+        user = User.objects.create_user(**create_kwargs)
+
+    # Create student profile.
     profile = StudentProfile.objects.create(
         user=user,
         full_name=cleaned["name"],
@@ -408,9 +510,14 @@ def _import_one_row(cleaned, drive):
         department=cleaned["department"],
         graduation_year=cleaned["graduation_year"],
     )
-    DriveStudent.objects.create(drive=drive, student=profile)
-    return ""
 
+    # Assign student to recruitment drive.
+    DriveStudent.objects.create(
+        drive=drive,
+        student=profile
+    )
+
+    return ""
 
 def build_error_report_csv(batch: ImportBatch) -> str:
     """Return CSV content for failed rows (row number, username, reason)."""

@@ -1,4 +1,4 @@
-{% extends "recruitment/base.html" %}
+﻿{% extends "recruitment/base.html" %}
 {% block title %}Import History | Student Hiring Portal{% endblock %}
 {% block content %}
 <div class="page-header">
@@ -8,7 +8,20 @@
         <p>Review previous Excel import batches. Import batch status is tracked separately from recruitment drive status.</p>
     </div>
     <div class="actions" style="margin-top:0;">
-        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">New Import</a>
+        <a class="btn btn-secondary" href="{% url 'recruitment:upload_students' %}">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat value-sm">
+        <div class="label">Total Batches</div>
+        <div class="value">{{ batches|length }}</div>
+        <div class="meta">All recorded imports</div>
+    </div>
+    <div class="stat value-sm stat-neutral">
+        <div class="label">Tracking</div>
+        <div class="value">Batch-level</div>
+        <div class="meta">Separate from drive status</div>
     </div>
 </div>
 

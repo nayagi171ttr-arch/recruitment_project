@@ -58,7 +58,7 @@ class RecruitmentImportTests(TestCase):
 
         preview = self.client.get(reverse("recruitment:preview_import", args=[batch.id]))
         self.assertContains(preview, "Validation Preview")
-        self.assertContains(preview, "alice1")
+        self.assertContains(preview, "Alice One")
         self.assertContains(preview, "Valid Rows")
         self.assertContains(preview, "Recruitment Drive Status")
         self.assertContains(preview, "Import Batch Status")
@@ -72,8 +72,8 @@ class RecruitmentImportTests(TestCase):
         self.assertEqual(batch.successful_records, 2)
         self.assertEqual(batch.failed_records, 0)
         self.assertEqual(self.drive_a.status, RecruitmentDrive.Status.ACTIVE)  # drive status unchanged
-        self.assertTrue(User.objects.filter(username="alice1", role=User.Role.STUDENT).exists())
-        self.assertTrue(StudentProfile.objects.filter(user__username="alice1", full_name="Alice One").exists())
+        self.assertTrue(User.objects.filter(username="AliceOne", role=User.Role.STUDENT).exists())
+        self.assertTrue(StudentProfile.objects.filter(user__username="AliceOne", full_name="Alice One").exists())
         self.assertEqual(DriveStudent.objects.filter(drive=self.drive_a).count(), 2)
 
     def test_invalid_rows_reported_and_valid_rows_imported(self):
@@ -89,24 +89,24 @@ class RecruitmentImportTests(TestCase):
         self.assertEqual(batch.successful_records, 1)
         self.assertEqual(batch.failed_records, 1)
         self.assertIn("Row 3", batch.error_report)
-        self.assertTrue(User.objects.filter(username="good1").exists())
+        self.assertTrue(User.objects.filter(username="GoodUser").exists())
         self.assertFalse(User.objects.filter(username="bad1").exists())
 
     def test_existing_student_assigned_to_other_drive_without_duplicate_or_overwrite(self):
-        existing = User.objects.create_user(username="exist1", email="exist1@example.com", password="OrigPass123!", role=User.Role.STUDENT)
+        existing = User.objects.create_user(username="ExistOne", email="exist1@example.com", password="OrigPass123!", role=User.Role.STUDENT)
         profile = StudentProfile.objects.create(user=existing, full_name="Exist One", phone_number="9999999999", college_name="Old College", department="Old", graduation_year=2023)
         DriveStudent.objects.create(drive=self.drive_a, student=profile)
 
         self.login_admin()
         content = make_xlsx([
-            ["Changed Name", "exist1", "exist1@example.com", "8888888888", "DifferentPass!123", "New College", "NewDept", 2026],
+            ["Exist One", "exist1", "exist1@example.com", "9999999999", "DifferentPass!123", "New College", "NewDept", 2026],
         ])
         resp = self.client.post(reverse("recruitment:upload_students"), {"drive": self.drive_b.id, "excel_file": upload_file(content)})
         batch = ImportBatch.objects.get()
         self.client.post(reverse("recruitment:confirm_import", args=[batch.id]), {"batch_id": batch.id, "confirm": "on"})
         batch.refresh_from_db()
         self.assertEqual(batch.successful_records, 1)
-        self.assertEqual(User.objects.filter(username="exist1").count(), 1)
+        self.assertEqual(User.objects.filter(username="ExistOne").count(), 1)
         profile.refresh_from_db()
         existing.refresh_from_db()
         self.assertEqual(profile.full_name, "Exist One")

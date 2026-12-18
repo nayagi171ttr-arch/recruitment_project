@@ -1,0 +1,64 @@
+
+{% extends "recruitment/base.html" %}
+
+{% block title %}Student Login | Student Hiring Portal{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Student Login</h1>
+    <p>Sign in using the credentials provided during student registration.</p>
+</div>
+
+<div class="card" style="max-width:520px;">
+
+    <form method="post">
+        {% csrf_token %}
+
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        {% if error_message %}
+            <div class="message error">
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        <div class="field">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                name="username"
+                id="username"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                name="password"
+                id="password"
+                required
+            >
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">
+                Student Sign In
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

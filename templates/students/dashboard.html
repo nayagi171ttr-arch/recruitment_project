@@ -1,0 +1,57 @@
+﻿{% extends "recruitment/base.html" %}
+{% block title %}Student Dashboard | Student Hiring Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="page-kicker">Student Portal</span>
+        <h1>Welcome, {{ student.full_name }}</h1>
+        <p>Your student profile details and recruitment information.</p>
+    </div>
+    <div class="actions" style="margin-top:0;">
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Sign out</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="max-width:980px;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">My Profile</h2>
+            <p class="card-subtitle">Review your details submitted for the hiring process.</p>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label>Full Name</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.full_name }}</p>
+        </div>
+        <div class="field">
+            <label>Username</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.user.username }}</p>
+        </div>
+        <div class="field">
+            <label>Email</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.user.email }}</p>
+        </div>
+        <div class="field">
+            <label>Phone Number</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.phone_number }}</p>
+        </div>
+        <div class="field">
+            <label>College</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.college_name }}</p>
+        </div>
+        <div class="field">
+            <label>Department</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.department }}</p>
+        </div>
+        <div class="field">
+            <label>Graduation Year</label>
+            <p style="margin:0; font-weight:600; color:var(--text);">{{ student.graduation_year }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
