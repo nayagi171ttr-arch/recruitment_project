@@ -76,6 +76,27 @@ class Assessment(models.Model):
     def can_close(self):
         return not self.attempts.filter(status=TestAttempt.Status.IN_PROGRESS).exists()
 
+# rupa code
+class QuestionCategory(models.Model):
+    assessment = models.ForeignKey(
+        Assessment,
+        on_delete=models.CASCADE,
+        related_name="categories",
+    )
+    name = models.CharField(max_length=100)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assessment", "name"],
+                name="uniq_category_name_per_assessment",
+            ),
+        ]
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.name} - {self.assessment_id}"
 
 class Question(models.Model):
     class Option(models.TextChoices):
@@ -89,6 +110,16 @@ class Question(models.Model):
         on_delete=models.CASCADE,
         related_name="questions",
     )
+
+    # rupa code
+    category = models.ForeignKey(
+        QuestionCategory,
+        on_delete=models.PROTECT,
+        related_name="questions",
+        null=True,
+        blank=True,
+    )
+
     question_number = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     text = models.TextField()
     correct_option = models.CharField(max_length=1, choices=Option.choices)
@@ -177,6 +208,7 @@ class TestAttempt(models.Model):
         related_name="test_attempts",
     )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.IN_PROGRESS)
+    tab_switch_count = models.PositiveIntegerField(default=0)
     submission_mode = models.CharField(max_length=10, choices=SubmissionMode.choices, blank=True)
     started_at = models.DateTimeField()
     submitted_at = models.DateTimeField(null=True, blank=True)

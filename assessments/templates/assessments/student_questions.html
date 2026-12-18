@@ -1,32 +1,1108 @@
-﻿{% extends "recruitment/base.html" %}
-{% block title %}Assessment Questions | Student Hiring Portal{% endblock %}
+﻿
+{% extends "recruitment/base.html" %}
+{% load static %}
+
+{% block title %}Online Assessment | Student Hiring Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+.exam-page {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 10px 0 40px;
+    animation: pageEnter .6s ease;
+}
+
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.exam-header {
+    background: linear-gradient(120deg, #172554, #4338ca, #7c3aed);
+    color: white;
+    padding: 26px 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    box-shadow: 0 12px 30px rgba(67,56,202,.18);
+}
+
+.exam-header h1 {
+    font-size: 24px;
+    margin: 5px 0;
+    color: white;
+}
+
+.exam-header p {
+    margin: 0;
+    color: #ddd6fe;
+    font-size: 13px;
+}
+
+.exam-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: #c4b5fd;
+    text-transform: uppercase;
+}
+
+.timer-box {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 12px 20px;
+    border-radius: 14px;
+    min-width: 145px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.timer-box small {
+    display: block;
+    color: #ddd6fe;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.timer-value {
+    font-size: 27px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.exam-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 22px;
+    align-items: start;
+}
+
+.exam-card, .side-card {
+    background: white;
+    border: 1px solid #e8eaf2;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 6px 24px rgba(15,23,42,.045);
+}
+
+.category-tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 3px 2px 14px;
+    margin-bottom: 18px;
+}
+
+.category-tab {
+    flex: 0 0 auto;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    padding: 10px 17px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.category-tab:hover {
+    border-color: #818cf8;
+    transform: translateY(-2px);
+}
+
+.category-tab.active {
+    color: white;
+    background: linear-gradient(120deg, #4f46e5, #7c3aed);
+    border-color: transparent;
+    box-shadow: 0 5px 14px rgba(99,102,241,.25);
+}
+
+.question-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.question-number {
+    color: #4f46e5;
+    background: #eef2ff;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.question-category {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.question-text {
+    font-size: 19px;
+    line-height: 1.7;
+    font-weight: 700;
+    color: #172033;
+    margin: 20px 0 24px;
+    overflow-wrap: anywhere;
+}
+
+.options-list {
+    display: grid;
+    gap: 12px;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 17px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: all .22s ease;
+    color: #334155;
+    background: white;
+}
+
+.option-item:hover {
+    border-color: #818cf8;
+    background: #f5f3ff;
+    transform: translateX(4px);
+}
+
+.option-item.selected {
+    border-color: #6366f1;
+    background: #eef2ff;
+    color: #3730a3;
+    box-shadow: 0 3px 12px rgba(99,102,241,.10);
+}
+
+.option-letter {
+    height: 34px;
+    width: 34px;
+    min-width: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.option-item.selected .option-letter {
+    background: #4f46e5;
+    color: white;
+}
+
+.option-item input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.option-text {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.question-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f5;
+}
+
+.exam-btn {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.exam-btn:hover {
+    transform: translateY(-2px);
+}
+
+.exam-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-previous {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-next {
+    background: linear-gradient(120deg, #4f46e5, #7c3aed);
+    color: white;
+    box-shadow: 0 5px 13px rgba(79,70,229,.2);
+}
+
+.side-card {
+    margin-bottom: 18px;
+}
+
+.side-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #172033;
+    margin-bottom: 17px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 9px;
+}
+
+.progress-track {
+    height: 9px;
+    background: #eef2ff;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4f46e5, #a855f7);
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.question-palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+}
+
+.palette-btn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #64748b;
+    border-radius: 9px;
+    aspect-ratio: 1;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.palette-btn:hover {
+    transform: scale(1.07);
+}
+
+.palette-btn.answered {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #15803d;
+}
+
+.palette-btn.current {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: white;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend i {
+    height: 9px;
+    width: 9px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.submit-exam-btn {
+    width: 100%;
+    background: linear-gradient(120deg, #4338ca, #7c3aed);
+    color: white;
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 18px;
+    box-shadow: 0 6px 15px rgba(79,70,229,.2);
+    transition: .2s ease;
+}
+
+.submit-exam-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(79,70,229,.3);
+}
+
+.save-status {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 14px;
+    text-align: center;
+}
+
+.empty-exam {
+    text-align: center;
+    padding: 55px 20px;
+    color: #64748b;
+}
+
+.empty-exam h2 {
+    color: #172033;
+    margin-bottom: 8px;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15,23,42,.65);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+    animation: fadeIn .25s ease;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 19px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: modalEnter .3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalEnter {
+    from { opacity: 0; transform: translateY(15px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fef3c7;
+    font-size: 27px;
+    margin: 0 auto 16px;
+}
+
+.modal-box h2 {
+    font-size: 21px;
+    color: #172033;
+    margin-bottom: 9px;
+}
+
+.modal-box p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+@media(max-width: 850px) {
+    .exam-layout {
+        grid-template-columns: 1fr;
+    }
+    .exam-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+    .side-card {
+        margin: 0;
+    }
+}
+
+@media(max-width: 560px) {
+    .exam-header {
+        padding: 21px;
+    }
+    .exam-header h1 {
+        font-size: 20px;
+    }
+    .exam-card, .side-card {
+        padding: 17px;
+    }
+    .exam-sidebar {
+        grid-template-columns: 1fr;
+    }
+    .question-text {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="page-header">
-    <div>
-        <span class="page-kicker">Assessment</span>
-        <h1>{{ assessment.title|default:assessment.drive.drive_name }}</h1>
-        <p>{{ assessment.drive.drive_name }} &middot; Duration: {{ assessment.duration_minutes }} minutes. Read-only view.</p>
+<div class="exam-page">
+
+    <div class="exam-header">
+        <div>
+            <span class="exam-label">Online Assessment</span>
+            <h1>{{ assessment.title|default:assessment.drive.drive_name }}</h1>
+            <p>{{ assessment.drive.drive_name }} · Secure Examination</p>
+        </div>
+
+        <div class="timer-box">
+            <small>TIME REMAINING</small>
+            <div class="timer-value" id="examTimer">--:--</div>
+        </div>
+    </div>
+
+    <div class="exam-layout">
+        <main class="exam-card">
+            <div id="categoryTabs" class="category-tabs"></div>
+
+            <div id="questionArea">
+                <div class="empty-exam">
+                    <h2>Loading your assessment...</h2>
+                    <p>Please wait while we prepare your questions.</p>
+                </div>
+            </div>
+        </main>
+
+        <aside class="exam-sidebar">
+            <div class="side-card">
+                <div class="side-title">Your Progress</div>
+
+                <div class="progress-info">
+                    <span>Answered</span>
+                    <strong id="answeredCount">0 / 0</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="legend">
+                    <span><i style="background:#22c55e"></i> Answered</span>
+                    <span><i style="background:#cbd5e1"></i> Unanswered</span>
+                    <span><i style="background:#4f46e5"></i> Current</span>
+                </div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-title">Question Palette</div>
+                <div id="questionPalette" class="question-palette"></div>
+
+                <div class="save-status" id="saveStatus">
+                    Preparing assessment...
+                </div>
+            </div>
+
+            <button type="button" class="submit-exam-btn" id="submitExamBtn">
+                Submit Assessment →
+            </button>
+        </aside>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-header">
-        <div>
-            <h2 class="card-title">Questions</h2>
-            <p class="card-subtitle">Questions and options are shown for review. Correct answers and marks are not displayed.</p>
-        </div>
+<div class="modal-overlay" id="examModal">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">⚠️</div>
+        <h2 id="modalTitle">Please confirm</h2>
+        <p id="modalMessage"></p>
+        <div class="modal-actions" id="modalActions"></div>
     </div>
-    {% for q in questions %}
-    <div style="padding:14px 0; border-bottom:1px solid #e5e7eb;">
-        <div style="font-weight:600; margin-bottom:8px;">Q{{ q.question_number }}. {{ q.text }}</div>
-        <div style="display:grid; gap:6px; margin-left:8px;">
-            {% for opt in q.options %}
-            <div><strong>{{ opt.label }}.</strong> {{ opt.text }}</div>
-            {% endfor %}
-        </div>
-    </div>
-    {% empty %}
-    <div class="empty-state">No questions are available for this assessment.</div>
-    {% endfor %}
 </div>
+
+<form id="csrfForm" style="display:none;">
+    {% csrf_token %}
+</form>
+
+{{ questions|json_script:"assessment-questions" }}
+
+<script>
+(function () {
+    "use strict";
+
+    const assessmentId = Number("{{ assessment.id }}");
+    const questions = JSON.parse(
+        document.getElementById("assessment-questions").textContent
+    );
+
+    const urls = {
+        start: "{% url 'assessments:api_start' assessment.id %}",
+        save: "{% url 'assessments:api_save_answers' assessment.id %}",
+        submit: "{% url 'assessments:api_submit' assessment.id %}",
+        status: "{% url 'assessments:api_attempt_status' assessment.id %}",
+        tabSwitch: "{% url 'assessments:api_tab_switch' assessment.id %}"
+    };
+
+    const csrfToken = document.querySelector(
+        "#csrfForm [name=csrfmiddlewaretoken]"
+    ).value;
+
+    const answers = {};
+    let categories = [];
+    let currentCategory = 0;
+    let currentQuestion = 0;
+    let deadline = null;
+    let timerInterval = null;
+    let saveTimeout = null;
+    let attemptStarted = false;
+    let submitting = false;
+    let tabSwitchProcessing = false;
+
+    const questionArea = document.getElementById("questionArea");
+    const categoryTabs = document.getElementById("categoryTabs");
+    const palette = document.getElementById("questionPalette");
+    const timer = document.getElementById("examTimer");
+    const saveStatus = document.getElementById("saveStatus");
+
+    function getAllQuestions() {
+        return categories.flatMap(category => category.questions);
+    }
+
+    function getCurrentQuestions() {
+        return categories[currentCategory]?.questions || [];
+    }
+
+    function getCurrentQuestion() {
+        return getCurrentQuestions()[currentQuestion];
+    }
+
+    function getCategoryList() {
+        const grouped = new Map();
+
+        questions.forEach(question => {
+            const name = question.category || "Uncategorized";
+
+            if (!grouped.has(name)) {
+                grouped.set(name, []);
+            }
+
+            grouped.get(name).push(question);
+        });
+
+        return Array.from(grouped.entries()).map(([name, items]) => ({
+            name: name,
+            questions: items
+        }));
+    }
+
+    function getAnswerCount() {
+        return Object.keys(answers).length;
+    }
+
+    function getCsrfToken() {
+        return csrfToken;
+    }
+
+    async function apiRequest(url, method = "GET", body = null) {
+        const options = {
+            method: method,
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCsrfToken()
+            },
+            credentials: "same-origin"
+        };
+
+        if (body !== null) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        if (!response.ok || data.ok === false) {
+            throw new Error(data.error || "Something went wrong.");
+        }
+
+        return data;
+    }
+
+    function renderCategories() {
+        categoryTabs.innerHTML = "";
+
+        categories.forEach((category, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "category-tab" +
+                (index === currentCategory ? " active" : "");
+
+            button.textContent =
+                category.name + " (" + category.questions.length + ")";
+
+            button.addEventListener("click", function () {
+                currentCategory = index;
+                currentQuestion = 0;
+                renderAll();
+            });
+
+            categoryTabs.appendChild(button);
+        });
+    }
+
+    function renderQuestion() {
+        const question = getCurrentQuestion();
+
+        if (!question) {
+            questionArea.innerHTML =
+                '<div class="empty-exam"><h2>No questions available</h2></div>';
+            return;
+        }
+
+        const questionIndex = getAllQuestions().indexOf(question);
+        const selected = answers[question.question_number];
+
+        questionArea.innerHTML = `
+            <div class="question-top">
+                <span class="question-number">
+                    QUESTION ${questionIndex + 1} OF ${getAllQuestions().length}
+                </span>
+                <span class="question-category">
+                    ${escapeHTML(categories[currentCategory].name)}
+                </span>
+            </div>
+
+            <div class="question-text">
+                ${escapeHTML(question.text)}
+            </div>
+
+            <div class="options-list" id="optionsList"></div>
+
+            <div class="question-actions">
+                <button type="button" class="exam-btn btn-previous"
+                    id="previousBtn">
+                    ← Previous
+                </button>
+
+                <button type="button" class="exam-btn btn-next"
+                    id="nextBtn">
+                    Next →
+                </button>
+            </div>
+        `;
+
+        const optionsList = document.getElementById("optionsList");
+
+        question.options.forEach(option => {
+            const label = document.createElement("label");
+            label.className = "option-item" +
+                (selected === option.label ? " selected" : "");
+
+            label.innerHTML = `
+                <input type="radio" name="questionOption"
+                    value="${escapeHTML(option.label)}"
+                    ${selected === option.label ? "checked" : ""}>
+                <span class="option-letter">${escapeHTML(option.label)}</span>
+                <span class="option-text">${escapeHTML(option.text)}</span>
+            `;
+
+            label.addEventListener("click", function () {
+                answers[question.question_number] = option.label;
+                renderAll();
+                scheduleSave();
+            });
+
+            optionsList.appendChild(label);
+        });
+
+        document.getElementById("previousBtn").disabled =
+            questionIndex === 0;
+
+        document.getElementById("nextBtn").textContent =
+            questionIndex === getAllQuestions().length - 1
+                ? "Last Question"
+                : "Next →";
+
+        document.getElementById("previousBtn").addEventListener(
+            "click", goPrevious
+        );
+
+        document.getElementById("nextBtn").addEventListener(
+            "click", goNext
+        );
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
+
+    function renderPalette() {
+        palette.innerHTML = "";
+
+        getAllQuestions().forEach((question, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "palette-btn";
+
+            if (answers[question.question_number]) {
+                button.classList.add("answered");
+            }
+
+            const current = getCurrentQuestion();
+
+            if (current &&
+                current.question_number === question.question_number) {
+                button.classList.add("current");
+            }
+
+            button.textContent = index + 1;
+
+            button.addEventListener("click", function () {
+                const categoryIndex = categories.findIndex(category =>
+                    category.questions.includes(question)
+                );
+
+                currentCategory = categoryIndex;
+                currentQuestion = categories[categoryIndex]
+                    .questions.indexOf(question);
+
+                renderAll();
+            });
+
+            palette.appendChild(button);
+        });
+
+        const total = getAllQuestions().length;
+        const answered = getAnswerCount();
+
+        document.getElementById("answeredCount").textContent =
+            answered + " / " + total;
+
+        document.getElementById("progressFill").style.width =
+            (total ? answered / total * 100 : 0) + "%";
+    }
+
+    function renderAll() {
+        renderCategories();
+        renderQuestion();
+        renderPalette();
+    }
+
+    function goPrevious() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+        } else if (currentCategory > 0) {
+            currentCategory--;
+            currentQuestion = categories[currentCategory].questions.length - 1;
+        }
+
+        renderAll();
+    }
+
+    function goNext() {
+        if (currentQuestion < getCurrentQuestions().length - 1) {
+            currentQuestion++;
+        } else if (currentCategory < categories.length - 1) {
+            currentCategory++;
+            currentQuestion = 0;
+        }
+
+        renderAll();
+    }
+
+    function getAnswerPayload() {
+        return getAllQuestions()
+            .filter(question => answers[question.question_number])
+            .map(question => ({
+                question_number: question.question_number,
+                selected_option: answers[question.question_number]
+            }));
+    }
+
+    async function saveAnswers() {
+        if (!attemptStarted || submitting) return;
+
+        saveStatus.textContent = "Saving answers...";
+
+        try {
+            await apiRequest(urls.save, "POST", {
+                answers: getAnswerPayload()
+            });
+
+            saveStatus.textContent = "✓ Answers saved";
+        } catch (error) {
+            saveStatus.textContent = "Save failed: " + error.message;
+        }
+    }
+
+    function scheduleSave() {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(saveAnswers, 500);
+    }
+
+    function startTimer(serverDeadline) {
+        deadline = new Date(serverDeadline).getTime();
+
+        clearInterval(timerInterval);
+
+        function updateTimer() {
+            const remaining = Math.max(0, deadline - Date.now());
+
+            const minutes = Math.floor(remaining / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+
+            timer.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+            if (remaining <= 60000) {
+                timer.style.color = "#fecaca";
+            }
+
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                submitAssessment("auto");
+            }
+        }
+
+        updateTimer();
+        timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function showModal(title, message, icon, actions) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalMessage").textContent = message;
+        document.getElementById("modalIcon").textContent = icon;
+
+        const actionArea = document.getElementById("modalActions");
+        actionArea.innerHTML = "";
+
+        actions.forEach(action => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "exam-btn " + action.className;
+            button.textContent = action.text;
+            button.addEventListener("click", action.callback);
+            actionArea.appendChild(button);
+        });
+
+        document.getElementById("examModal").classList.add("show");
+    }
+
+    function hideModal() {
+        document.getElementById("examModal").classList.remove("show");
+    }
+
+    async function submitAssessment(mode = "manual") {
+        if (submitting) return;
+
+        submitting = true;
+        clearTimeout(saveTimeout);
+        clearInterval(timerInterval);
+
+        try {
+            const result = await apiRequest(urls.submit, "POST", {
+                mode: mode,
+                answers: getAnswerPayload()
+            });
+
+            showModal(
+                "Assessment Submitted",
+                "Your assessment has been submitted successfully.",
+                "✓",
+                [{
+                    text: "Continue",
+                    className: "btn-next",
+                    callback: function () {
+                        window.location.href =
+                            "{% url 'students:dashboard' %}";
+                    }
+                }]
+            );
+        } catch (error) {
+            submitting = false;
+            showModal(
+                "Submission Error",
+                error.message + " Please try submitting again.",
+                "⚠️",
+                [{
+                    text: "Close",
+                    className: "btn-next",
+                    callback: hideModal
+                }]
+            );
+        }
+    }
+
+    async function handleTabSwitch() {
+        if (!attemptStarted || submitting || tabSwitchProcessing) return;
+
+        tabSwitchProcessing = true;
+        clearTimeout(saveTimeout);
+
+        try {
+            const result = await apiRequest(urls.tabSwitch, "POST", {
+                answers: getAnswerPayload()
+            });
+
+            if (result.terminated) {
+                submitting = true;
+                clearInterval(timerInterval);
+
+                showModal(
+                    "Assessment Terminated",
+                    "You switched tabs for the second time. Your assessment has been automatically submitted.",
+                    "🚫",
+                    [{
+                        text: "Continue",
+                        className: "btn-next",
+                        callback: function () {
+                            window.location.href =
+                                "{% url 'students:dashboard' %}";
+                        }
+                    }]
+                );
+            } else {
+                showModal(
+                    "Tab Switch Warning",
+                    "You have switched away from the examination. This is your first warning. Switching again will automatically submit your assessment.",
+                    "⚠️",
+                    [{
+                        text: "I Understand",
+                        className: "btn-next",
+                        callback: hideModal
+                    }]
+                );
+            }
+        } catch (error) {
+            showModal(
+                "Warning",
+                error.message,
+                "⚠️",
+                [{
+                    text: "Close",
+                    className: "btn-next",
+                    callback: hideModal
+                }]
+            );
+        } finally {
+            tabSwitchProcessing = false;
+        }
+    }
+
+    async function initializeExam() {
+        try {
+            if (!questions.length) {
+                questionArea.innerHTML =
+                    '<div class="empty-exam"><h2>No questions available</h2><p>Please contact your administrator.</p></div>';
+                return;
+            }
+
+            categories = getCategoryList();
+
+            const startData = await apiRequest(urls.start, "POST", {});
+
+            if (startData.status !== "IN_PROGRESS") {
+                questionArea.innerHTML =
+                    '<div class="empty-exam"><h2>Assessment unavailable</h2><p>This attempt is already submitted or closed.</p></div>';
+                timer.textContent = "--:--";
+                return;
+            }
+
+            attemptStarted = true;
+            startTimer(startData.deadline_at);
+
+            renderAll();
+            saveStatus.textContent = "✓ Assessment started";
+
+            document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState === "hidden") {
+                    handleTabSwitch();
+                }
+            });
+
+            document.getElementById("submitExamBtn").addEventListener(
+                "click", function () {
+                    showModal(
+                        "Submit Assessment?",
+                        "You have answered " + getAnswerCount() +
+                        " out of " + getAllQuestions().length +
+                        " questions. Are you sure you want to submit?",
+                        "📝",
+                        [
+                            {
+                                text: "Review",
+                                className: "btn-previous",
+                                callback: hideModal
+                            },
+                            {
+                                text: "Submit Now",
+                                className: "btn-next",
+                                callback: function () {
+                                    hideModal();
+                                    submitAssessment("manual");
+                                }
+                            }
+                        ]
+                    );
+                }
+            );
+
+        } catch (error) {
+            questionArea.innerHTML =
+                '<div class="empty-exam"><h2>Unable to start assessment</h2><p>' +
+                escapeHTML(error.message) +
+                '</p></div>';
+        }
+    }
+
+    initializeExam();
+})();
+</script>
 {% endblock %}
